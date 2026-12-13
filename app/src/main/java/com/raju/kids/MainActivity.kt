@@ -3,20 +3,13 @@ package com.raju.kids
 
 import android.os.Bundle
 import android.media.MediaPlayer
+import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,26 +25,67 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            KidsLearningApp()
-        }
+        setContent { KidsLearningApp() }
     }
 }
+
+data class Lesson(
+    val emoji: String,
+    val title: String,
+    val subtitle: String,
+    val color: Color
+)
+
+data class LearnItem(
+    val letter: String,
+    val word: String,
+    val picture: String
+)
 
 @Composable
 fun KidsLearningApp() {
     var showSplash by remember { mutableStateOf(true) }
+    val context = LocalContext.current
+    var ttsReady by remember { mutableStateOf(false) }
+
+    val tts = remember {
+        TextToSpeech(context) { status ->
+            ttsReady = status == TextToSpeech.SUCCESS
+        }
+    }
+
+    DisposableEffect(tts) {
+        onDispose {
+            tts.stop()
+            tts.shutdown()
+        }
+    }
+
+    val speak: (String, String) -> Unit = { text, language ->
+        if (ttsReady) {
+            tts.language = if (language == "bn")
+                Locale("bn", "BD")
+            else
+                Locale.US
+
+            tts.speak(
+                text,
+                TextToSpeech.QUEUE_FLUSH,
+                null,
+                "raju_speech"
+            )
+        }
+    }
 
     if (showSplash) {
-        SplashScreen {
-            showSplash = false
-        }
+        SplashScreen { showSplash = false }
     } else {
-        KidsLearningHome()
+        KidsLearningHome(speak)
     }
 }
 
@@ -67,7 +101,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             animation = tween(1400),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "imageScale"
+        label = "scale"
     )
 
     DisposableEffect(Unit) {
@@ -75,7 +109,6 @@ fun SplashScreen(onFinished: () -> Unit) {
             context,
             R.raw.raju_intro_music
         )
-
         player?.start()
 
         onDispose {
@@ -97,15 +130,13 @@ fun SplashScreen(onFinished: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Image(
-                painter = painterResource(
-                    id = R.drawable.raju_splash
-                ),
-                contentDescription = "RAJU Kids Learning",
+                painter = painterResource(R.drawable.raju_splash),
+                contentDescription = "RAJU Kids",
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
@@ -113,40 +144,30 @@ fun SplashScreen(onFinished: () -> Unit) {
                 contentScale = ContentScale.Fit
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
-
             Text(
-                text = "RAJU Kids Learning",
-                fontSize = 27.sp,
+                "RAJU Kids Learning",
+                fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color(0xFF5D4037)
             )
 
             Text(
-                text = "চলো মজা করে শিখি! 🌈",
-                fontSize = 18.sp,
-                color = Color(0xFF795548)
+                "চলো মজা করে শিখি! 🌈",
+                fontSize = 20.sp
             )
         }
     }
 }
 
-data class Lesson(
-    val emoji: String,
-    val title: String,
-    val subtitle: String,
-    val color: Color
-)
-
 @Composable
-fun KidsLearningHome() {
+fun KidsLearningHome(speak: (String, String) -> Unit) {
     var selected by remember { mutableStateOf("Home") }
 
     val lessons = listOf(
-        Lesson("অ", "বাংলা বর্ণমালা", "স্বরবর্ণ ও ব্যঞ্জনবর্ণ", Color(0xFFFFD6A5)),
-        Lesson("A", "English Alphabet", "Learn A to Z", Color(0xFFBDE0FE)),
-        Lesson("🎵", "বাংলা ছড়া", "মজার মজার ছড়া", Color(0xFFCDEAC0)),
-        Lesson("📖", "গল্পের জগৎ", "শিশুদের সুন্দর গল্প", Color(0xFFFFC8DD)),
+        Lesson("অ", "বাংলা বর্ণমালা", "সব অক্ষর শেখো", Color(0xFFFFD6A5)),
+        Lesson("🅰️", "English Alphabet", "Learn A to Z", Color(0xFFBDE0FE)),
+        Lesson("🎵", "বাংলা ছড়া", "মজার ছড়া", Color(0xFFCDEAC0)),
+        Lesson("📖", "গল্পের জগৎ", "সুন্দর গল্প", Color(0xFFFFC8DD)),
         Lesson("🎨", "শেখার খেলা", "খেলতে খেলতে শেখো", Color(0xFFE2C6FF))
     )
 
@@ -158,7 +179,7 @@ fun KidsLearningHome() {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp)
+                    .padding(14.dp)
             ) {
                 Text(
                     "🦁 RAJU Kids Learning",
@@ -167,23 +188,19 @@ fun KidsLearningHome() {
                     color = Color(0xFF5D4037)
                 )
 
-                Text(
-                    "চলো মজা করে শিখি!",
-                    fontSize = 17.sp,
-                    color = Color(0xFF795548)
-                )
+                Text("চলো মজা করে শিখি! 🌈", fontSize = 17.sp)
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(Modifier.height(12.dp))
 
                 when (selected) {
                     "Home" -> {
                         Text(
-                            "স্বাগতম ছোট্ট বন্ধু! 🌈",
-                            fontSize = 22.sp,
+                            "স্বাগতম ছোট্ট বন্ধু! ❤️",
+                            fontSize = 21.sp,
                             fontWeight = FontWeight.Bold
                         )
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(Modifier.height(12.dp))
 
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
@@ -194,7 +211,7 @@ fun KidsLearningHome() {
                                 Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(145.dp)
+                                        .height(150.dp)
                                         .clickable {
                                             selected = lesson.title
                                         },
@@ -206,26 +223,20 @@ fun KidsLearningHome() {
                                     Column(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .padding(12.dp),
+                                            .padding(10.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
-                                        Text(
-                                            lesson.emoji,
-                                            fontSize = 36.sp
-                                        )
-
+                                        Text(lesson.emoji, fontSize = 38.sp)
                                         Text(
                                             lesson.title,
                                             fontSize = 17.sp,
                                             fontWeight = FontWeight.Bold,
                                             textAlign = TextAlign.Center
                                         )
-
                                         Text(
                                             lesson.subtitle,
-                                            fontSize = 12.sp,
-                                            textAlign = TextAlign.Center
+                                            fontSize = 12.sp
                                         )
                                     }
                                 }
@@ -233,58 +244,258 @@ fun KidsLearningHome() {
                         }
                     }
 
-                    "বাংলা বর্ণমালা" -> LearningPage(
-                        title = "বাংলা বর্ণমালা",
-                        items = listOf(
-                            "অ - অজগর", "আ - আম", "ই - ইলিশ",
-                            "ঈ - ঈগল", "উ - উট", "ঊ - ঊষা",
-                            "ঋ - ঋষি", "এ - একতারা",
-                            "ঐ - ঐক্য", "ও - ওল",
-                            "ঔ - ঔষধ", "ক - কলা",
-                            "খ - খরগোশ", "গ - গরু",
-                            "ঘ - ঘোড়া", "চ - চাঁদ",
-                            "ছ - ছাতা", "জ - জাহাজ",
-                            "ট - টমেটো", "ড - ডাক"
-                        ),
-                        onBack = { selected = "Home" }
-                    )
+                    "বাংলা বর্ণমালা" ->
+                        AlphabetPage(bengaliLetters(), "bn", speak) {
+                            selected = "Home"
+                        }
 
-                    "English Alphabet" -> LearningPage(
-                        title = "English Alphabet",
-                        items = ('A'..'Z').map {
-                            "$it - ${englishWord(it)}"
+                    "English Alphabet" ->
+                        AlphabetPage(englishLetters(), "en", speak) {
+                            selected = "Home"
+                        }
+
+                    "বাংলা ছড়া" ->
+                        PoemsPage(speak) { selected = "Home" }
+
+                    "গল্পের জগৎ" ->
+                        StoriesPage(speak) { selected = "Home" }
+
+                    "শেখার খেলা" ->
+                        QuizPage { selected = "Home" }
+                }
+            }
+        }
+    }
+}
+
+fun bengaliLetters(): List<LearnItem> {
+    return listOf(
+        LearnItem("অ", "অজগর", "🐍"),
+        LearnItem("আ", "আম", "🥭"),
+        LearnItem("ই", "ইলিশ", "🐟"),
+        LearnItem("ঈ", "ঈগল", "🦅"),
+        LearnItem("উ", "উট", "🐪"),
+        LearnItem("ঊ", "ঊষা", "🌅"),
+        LearnItem("ঋ", "ঋষি", "🧘"),
+        LearnItem("এ", "একতারা", "🎸"),
+        LearnItem("ঐ", "ঐরাবত", "🐘"),
+        LearnItem("ও", "ওল", "🥔"),
+        LearnItem("ঔ", "ঔষধ", "💊"),
+
+        LearnItem("ক", "কলা", "🍌"),
+        LearnItem("খ", "খরগোশ", "🐰"),
+        LearnItem("গ", "গরু", "🐄"),
+        LearnItem("ঘ", "ঘড়ি", "⏰"),
+        LearnItem("ঙ", "ব্যাঙ", "🐸"),
+        LearnItem("চ", "চাঁদ", "🌙"),
+        LearnItem("ছ", "ছাতা", "☂️"),
+        LearnItem("জ", "জাহাজ", "🚢"),
+        LearnItem("ঝ", "ঝুড়ি", "🧺"),
+        LearnItem("ঞ", "অঞ্জলি", "🙏"),
+        LearnItem("ট", "টমেটো", "🍅"),
+        LearnItem("ঠ", "ঠেলাগাড়ি", "🛒"),
+        LearnItem("ড", "ডাব", "🥥"),
+        LearnItem("ঢ", "ঢোল", "🥁"),
+        LearnItem("ণ", "বীণা", "🎻"),
+        LearnItem("ত", "তরমুজ", "🍉"),
+        LearnItem("থ", "থালা", "🍽️"),
+        LearnItem("দ", "দোয়েল", "🐦"),
+        LearnItem("ধ", "ধান", "🌾"),
+        LearnItem("ন", "নৌকা", "🛶"),
+        LearnItem("প", "পাখি", "🦜"),
+        LearnItem("ফ", "ফুল", "🌸"),
+        LearnItem("ব", "বল", "⚽"),
+        LearnItem("ভ", "ভালুক", "🐻"),
+        LearnItem("ম", "মাছ", "🐠"),
+        LearnItem("য", "যন্ত্র", "⚙️"),
+        LearnItem("র", "রথ", "🛺"),
+        LearnItem("ল", "লাটিম", "🪀"),
+        LearnItem("শ", "শাপলা", "🪷"),
+        LearnItem("ষ", "ষাঁড়", "🐂"),
+        LearnItem("স", "সাপ", "🐍"),
+        LearnItem("হ", "হাতি", "🐘"),
+        LearnItem("ড়", "ঘোড়া", "🐎"),
+        LearnItem("ঢ়", "আষাঢ়", "🌧️"),
+        LearnItem("য়", "খেয়া", "⛵")
+    )
+}
+
+fun englishLetters(): List<LearnItem> {
+    val words = listOf(
+        "Apple" to "🍎", "Ball" to "⚽",
+        "Cat" to "🐱", "Dog" to "🐶",
+        "Elephant" to "🐘", "Fish" to "🐟",
+        "Grapes" to "🍇", "Hen" to "🐔",
+        "Ice cream" to "🍦", "Jug" to "🫖",
+        "Kite" to "🪁", "Lion" to "🦁",
+        "Mango" to "🥭", "Nest" to "🪺",
+        "Orange" to "🍊", "Parrot" to "🦜",
+        "Queen" to "👑", "Rabbit" to "🐰",
+        "Sun" to "☀️", "Tiger" to "🐯",
+        "Umbrella" to "☂️", "Van" to "🚐",
+        "Watch" to "⌚", "Xylophone" to "🎼",
+        "Yak" to "🐂", "Zebra" to "🦓"
+    )
+
+    return ('A'..'Z').mapIndexed { index, letter ->
+        LearnItem(
+            letter.toString(),
+            words[index].first,
+            words[index].second
+        )
+    }
+}
+
+@Composable
+fun AlphabetPage(
+    data: List<LearnItem>,
+    language: String,
+    speak: (String, String) -> Unit,
+    onBack: () -> Unit
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(
+            if (language == "bn") "বাংলা বর্ণমালা" else "English Alphabet",
+            fontSize = 23.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Button(onClick = onBack) {
+            Text("⬅ ফিরে যাও")
+        }
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            contentPadding = PaddingValues(vertical = 8.dp)
+        ) {
+            items(data) { item ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(135.dp)
+                        .clickable {
+                            speak(
+                                "${item.letter}, ${item.word}",
+                                language
+                            )
                         },
-                        onBack = { selected = "Home" }
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor =
+                            if (language == "bn")
+                                Color(0xFFFFD6A5)
+                            else
+                                Color(0xFFBDE0FE)
                     )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(item.picture, fontSize = 31.sp)
+                        Text(
+                            item.letter,
+                            fontSize = 29.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            item.word,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text("🔊 শুনতে চাপ দাও", fontSize = 10.sp)
+                    }
+                }
+            }
+        }
+    }
+}
 
-                    "বাংলা ছড়া" -> LearningPage(
-                        title = "বাংলা ছড়া",
-                        items = listOf(
-                            "আয় আয় চাঁদ মামা",
-                            "হাট্টিমাটিম টিম",
-                            "খোকন খোকন ডাক পাড়ি",
-                            "আম পাতা জোড়া জোড়া"
-                        ),
-                        onBack = { selected = "Home" }
-                    )
+data class Poem(
+    val title: String,
+    val picture: String,
+    val lines: String
+)
 
-                    "গল্পের জগৎ" -> LearningPage(
-                        title = "গল্পের জগৎ",
-                        items = listOf(
-                            "সিংহ ও ইঁদুর",
-                            "সৎ কাঠুরে",
-                            "খরগোশ ও কচ্ছপ"
-                        ),
-                        onBack = { selected = "Home" }
-                    )
+@Composable
+fun PoemsPage(
+    speak: (String, String) -> Unit,
+    onBack: () -> Unit
+) {
+    val poems = listOf(
+        Poem(
+            "১. ছোট্ট পাখি",
+            "🐦🌳",
+            "ছোট্ট পাখি ডাকে,\nসকাল হলো ঝাকে ঝাকে।\nডানা মেলে উড়ে যায়,\nনীল আকাশে গান শোনায়।"
+        ),
+        Poem(
+            "২. আম গাছ",
+            "🥭🌳",
+            "আম গাছে আম ধরে,\nপাখি আসে ঝাঁকে ঝাঁকে।\nমিষ্টি আমের ঘ্রাণ,\nখুশিতে ভরে প্রাণ।"
+        ),
+        Poem(
+            "৩. বৃষ্টি পড়ে",
+            "🌧️☔",
+            "বৃষ্টি পড়ে টাপুর টুপুর,\nনাচে ব্যাঙের ছোট্ট নুপুর।\nকাগজ নৌকা ভাসাই জলে,\nহাসি খুশি সবার দলে।"
+        ),
+        Poem(
+            "৪. রঙিন প্রজাপতি",
+            "🦋🌸",
+            "রঙিন ডানা মেলে,\nপ্রজাপতি ফুলে খেলে।\nফুলের বনে যায়,\nসুন্দর ছবি আঁকায়।"
+        ),
+        Poem(
+            "৫. চাঁদ মামা",
+            "🌙⭐",
+            "আকাশ ভরা তারা,\nচাঁদটি কত সারা।\nমিষ্টি আলো দেয়,\nঘুমের দেশে নেয়।"
+        )
+    )
 
-                    "শেখার খেলা" -> QuizPage(
-                        onBack = { selected = "Home" }
-                    )
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text("🎵 বাংলা ছড়া", fontSize = 24.sp, fontWeight = FontWeight.Bold)
 
-                    else -> {
-                        Button(onClick = { selected = "Home" }) {
-                            Text("হোমে ফিরে যাও")
+        Button(onClick = onBack) { Text("⬅ ফিরে যাও") }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            poems.forEach { poem ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFFCDEAC0)
+                    ),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(poem.picture, fontSize = 40.sp)
+                        Text(
+                            poem.title,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            poem.lines,
+                            fontSize = 18.sp,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 29.sp
+                        )
+                        Button(onClick = {
+                            speak(poem.lines, "bn")
+                        }) {
+                            Text("🔊 ছড়া শোনো")
                         }
                     }
                 }
@@ -293,56 +504,93 @@ fun KidsLearningHome() {
     }
 }
 
-fun englishWord(letter: Char): String {
-    val words = mapOf(
-        'A' to "Apple", 'B' to "Ball",
-        'C' to "Cat", 'D' to "Dog",
-        'E' to "Elephant", 'F' to "Fish",
-        'G' to "Grapes", 'H' to "Hen",
-        'I' to "Ice cream", 'J' to "Jug",
-        'K' to "Kite", 'L' to "Lion",
-        'M' to "Mango", 'N' to "Nest",
-        'O' to "Orange", 'P' to "Parrot",
-        'Q' to "Queen", 'R' to "Rabbit",
-        'S' to "Sun", 'T' to "Tiger",
-        'U' to "Umbrella", 'V' to "Van",
-        'W' to "Watch", 'X' to "X-ray",
-        'Y' to "Yak", 'Z' to "Zebra"
-    )
-    return words[letter] ?: ""
-}
+data class Story(
+    val title: String,
+    val picture: String,
+    val story: String
+)
 
 @Composable
-fun LearningPage(
-    title: String,
-    items: List<String>,
+fun StoriesPage(
+    speak: (String, String) -> Unit,
     onBack: () -> Unit
 ) {
-    Text(title, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+    val stories = listOf(
+        Story(
+            "🦁 সিংহ ও ইঁদুর",
+            "🦁🐭🌳",
+            "এক বনে একটি সিংহ ঘুমাচ্ছিল। " +
+            "একটি ছোট ইঁদুর তার গায়ের উপর দৌড়াতে লাগল। " +
+            "সিংহ রেগে গেল। ইঁদুর বলল, আমাকে ছেড়ে দিন, " +
+            "একদিন আপনার উপকার করব। সিংহ তাকে ছেড়ে দিল। " +
+            "কিছুদিন পর সিংহ জালে আটকা পড়ল। " +
+            "ইঁদুর এসে জাল কেটে তাকে মুক্ত করল। " +
+            "শিক্ষা: ছোট হলেও কাউকে অবহেলা করা উচিত নয়।"
+        ),
+        Story(
+            "🐰 খরগোশ ও কচ্ছপ",
+            "🐰🐢🏁",
+            "একদিন খরগোশ কচ্ছপকে দৌড় প্রতিযোগিতায় ডাকল। " +
+            "খরগোশ খুব দ্রুত দৌড়াল, তারপর গাছের নিচে ঘুমিয়ে পড়ল। " +
+            "কচ্ছপ ধীরে ধীরে এগিয়ে চলল। " +
+            "শেষে কচ্ছপ আগে গন্তব্যে পৌঁছে গেল। " +
+            "শিক্ষা: ধৈর্য ও চেষ্টা সফলতা আনে।"
+        ),
+        Story(
+            "🪓 সৎ কাঠুরে",
+            "🧔🌳🪓",
+            "একজন কাঠুরে নদীর পাশে কাঠ কাটছিল। " +
+            "হঠাৎ তার লোহার কুড়াল নদীতে পড়ে গেল। " +
+            "সে খুব দুঃখ পেল। একজন পরী এসে সোনার কুড়াল দেখাল। " +
+            "কাঠুরে বলল, এটি আমার নয়। " +
+            "পরী তার সততায় খুশি হয়ে তাকে পুরস্কার দিল। " +
+            "শিক্ষা: সততা সর্বোৎকৃষ্ট গুণ।"
+        )
+    )
 
-    Spacer(modifier = Modifier.height(10.dp))
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text("📖 গল্পের জগৎ", fontSize = 24.sp, fontWeight = FontWeight.Bold)
 
-    Button(onClick = onBack) {
-        Text("⬅ ফিরে যাও")
-    }
+        Button(onClick = onBack) { Text("⬅ ফিরে যাও") }
 
-    Spacer(modifier = Modifier.height(10.dp))
-
-    items.forEach { item ->
-        Card(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color(0xFFFFE5B4)
-            )
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
         ) {
-            Text(
-                item,
-                modifier = Modifier.padding(16.dp),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+            stories.forEach { story ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFFFFC8DD)
+                    ),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(story.picture, fontSize = 42.sp)
+                        Text(
+                            story.title,
+                            fontSize = 21.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            story.story,
+                            fontSize = 16.sp,
+                            lineHeight = 25.sp
+                        )
+                        Button(onClick = {
+                            speak(story.story, "bn")
+                        }) {
+                            Text("🔊 গল্প শোনো")
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -352,40 +600,37 @@ fun QuizPage(onBack: () -> Unit) {
     var answer by remember { mutableStateOf("") }
     var submitted by remember { mutableStateOf(false) }
 
-    Column {
-        Text(
-            "🧠 ছোট্ট কুইজ",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        Text("🧠 ছোট্ট কুইজ", fontSize = 24.sp, fontWeight = FontWeight.Bold)
 
         Text(
-            "বাংলায় আম কোন অক্ষর দিয়ে শুরু?",
-            fontSize = 20.sp
+            "আম কোন অক্ষর দিয়ে শুরু?",
+            fontSize = 21.sp
         )
 
-        listOf("অ", "আ", "ই").forEach {
+        listOf("অ", "আ", "ই").forEach { option ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        answer = it
+                        answer = option
                         submitted = false
                     }
                     .padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(
-                    selected = answer == it,
+                    selected = answer == option,
                     onClick = {
-                        answer = it
+                        answer = option
                         submitted = false
                     }
                 )
-
-                Text(it, fontSize = 20.sp)
+                Text(option, fontSize = 22.sp)
             }
         }
 
@@ -396,12 +641,13 @@ fun QuizPage(onBack: () -> Unit) {
         if (submitted) {
             Text(
                 if (answer == "আ") "🎉 বাহ! সঠিক উত্তর!"
-                else "আবার চেষ্টা করো!",
-                fontSize = 20.sp
+                else "আবার চেষ্টা করো! ❤️",
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(12.dp))
 
         Button(onClick = onBack) {
             Text("⬅ হোমে ফিরে যাও")
