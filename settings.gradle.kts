@@ -1,5 +1,3 @@
-
-
 pluginManagement {
     repositories {
         google()
@@ -17,5 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "RAJU Kids Learning"
-
 include(":app")
