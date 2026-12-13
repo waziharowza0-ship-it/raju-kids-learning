@@ -2,8 +2,15 @@
 package com.raju.kids
 
 import android.os.Bundle
+import android.media.MediaPlayer
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,17 +22,111 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             KidsLearningApp()
+        }
+    }
+}
+
+@Composable
+fun KidsLearningApp() {
+    var showSplash by remember { mutableStateOf(true) }
+
+    if (showSplash) {
+        SplashScreen {
+            showSplash = false
+        }
+    } else {
+        KidsLearningHome()
+    }
+}
+
+@Composable
+fun SplashScreen(onFinished: () -> Unit) {
+    val context = LocalContext.current
+
+    val transition = rememberInfiniteTransition(label = "intro")
+    val imageScale by transition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1400),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "imageScale"
+    )
+
+    DisposableEffect(Unit) {
+        val player = MediaPlayer.create(
+            context,
+            R.raw.raju_intro_music
+        )
+
+        player?.start()
+
+        onDispose {
+            player?.release()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        delay(5000)
+        onFinished()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFFF9E8)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Image(
+                painter = painterResource(
+                    id = R.drawable.raju_splash
+                ),
+                contentDescription = "RAJU Kids Learning",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .scale(imageScale),
+                contentScale = ContentScale.Fit
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "RAJU Kids Learning",
+                fontSize = 27.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color(0xFF5D4037)
+            )
+
+            Text(
+                text = "চলো মজা করে শিখি! 🌈",
+                fontSize = 18.sp,
+                color = Color(0xFF795548)
+            )
         }
     }
 }
@@ -38,7 +139,7 @@ data class Lesson(
 )
 
 @Composable
-fun KidsLearningApp() {
+fun KidsLearningHome() {
     var selected by remember { mutableStateOf("Home") }
 
     val lessons = listOf(
@@ -106,21 +207,21 @@ fun KidsLearningApp() {
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .padding(12.dp),
-                                        horizontalAlignment =
-                                            Alignment.CenterHorizontally,
-                                        verticalArrangement =
-                                            Arrangement.Center
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
                                     ) {
                                         Text(
                                             lesson.emoji,
                                             fontSize = 36.sp
                                         )
+
                                         Text(
                                             lesson.title,
                                             fontSize = 17.sp,
                                             fontWeight = FontWeight.Bold,
                                             textAlign = TextAlign.Center
                                         )
+
                                         Text(
                                             lesson.subtitle,
                                             fontSize = 12.sp,
@@ -218,6 +319,7 @@ fun LearningPage(
     onBack: () -> Unit
 ) {
     Text(title, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+
     Spacer(modifier = Modifier.height(10.dp))
 
     Button(onClick = onBack) {
@@ -251,9 +353,18 @@ fun QuizPage(onBack: () -> Unit) {
     var submitted by remember { mutableStateOf(false) }
 
     Column {
-        Text("🧠 ছোট্ট কুইজ", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "🧠 ছোট্ট কুইজ",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold
+        )
+
         Spacer(modifier = Modifier.height(12.dp))
-        Text("বাংলায় আম কোন অক্ষর দিয়ে শুরু?", fontSize = 20.sp)
+
+        Text(
+            "বাংলায় আম কোন অক্ষর দিয়ে শুরু?",
+            fontSize = 20.sp
+        )
 
         listOf("অ", "আ", "ই").forEach {
             Row(
@@ -273,6 +384,7 @@ fun QuizPage(onBack: () -> Unit) {
                         submitted = false
                     }
                 )
+
                 Text(it, fontSize = 20.sp)
             }
         }
@@ -290,9 +402,9 @@ fun QuizPage(onBack: () -> Unit) {
         }
 
         Spacer(modifier = Modifier.height(12.dp))
+
         Button(onClick = onBack) {
             Text("⬅ হোমে ফিরে যাও")
         }
     }
 }
-
