@@ -3,9 +3,8 @@ package com.raju.kids
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -17,10 +16,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private data class BanglaLetter(
+private data class BanglaLesson(
     val letter: String,
     val word: String,
-    val picture: String
+    val picture: String,
+    val rhyme: String
 )
 
 @Composable
@@ -29,55 +29,55 @@ fun BengaliAlphabetPage(
     onBack: () -> Unit
 ) {
     val vowels = listOf(
-        BanglaLetter("অ", "অজগর", "🐍"),
-        BanglaLetter("আ", "আম", "🥭"),
-        BanglaLetter("ই", "ইলিশ", "🐟"),
-        BanglaLetter("ঈ", "ঈগল", "🦅"),
-        BanglaLetter("উ", "উট", "🐪"),
-        BanglaLetter("ঊ", "ঊষা", "🌅"),
-        BanglaLetter("ঋ", "ঋষি", "📿"),
-        BanglaLetter("এ", "একতারা", "🎸"),
-        BanglaLetter("ঐ", "ঐক্য", "🤝"),
-        BanglaLetter("ও", "ওল", "🥔"),
-        BanglaLetter("ঔ", "ঔষধ", "💊")
+        BanglaLesson("অ", "অজগর", "🐍", "অ-তে অজগর। অজগরটি ওই আসছে তেড়ে।"),
+        BanglaLesson("আ", "আম", "🥭", "আ-তে আম। আমটি আমি খাবো পেড়ে।"),
+        BanglaLesson("ই", "ইঁদুর", "🐭", "ই-তে ইঁদুর। ইঁদুর ছোটে গর্তের ভিতর।"),
+        BanglaLesson("ঈ", "ঈগল", "🦅", "ঈ-তে ঈগল। ডানা মেলে উড়ে সে সকাল-বিকাল।"),
+        BanglaLesson("উ", "উট", "🐪", "উ-তে উট। মরুভূমিতে চলে সে ধীর পায়ে হেঁটে।"),
+        BanglaLesson("ঊ", "ঊষা", "🌅", "ঊ-তে ঊষা। ভোরের আলোয় হাসে দিশা।"),
+        BanglaLesson("ঋ", "ঋষি", "🧘", "ঋ-তে ঋষি। বনের মাঝে করেন তপস্যা বসি।"),
+        BanglaLesson("এ", "একতারা", "🎸", "এ-তে একতারা। বাউল গেয়ে বেড়ায় সারা পাড়া।"),
+        BanglaLesson("ঐ", "ঐরাবত", "🐘", "ঐ-তে ঐরাবত। গল্পের হাতি বড়ই অদ্ভুত।"),
+        BanglaLesson("ও", "ওল", "🥔", "ও-তে ওল। রান্না হলে খেতে ভারী ভালো।"),
+        BanglaLesson("ঔ", "ঔষধ", "💊", "ঔ-তে ঔষধ। অসুখ হলে ডাক্তার দেন পরামর্শ।")
     )
 
     val consonants = listOf(
-        BanglaLetter("ক", "কলা", "🍌"),
-        BanglaLetter("খ", "খরগোশ", "🐰"),
-        BanglaLetter("গ", "গরু", "🐄"),
-        BanglaLetter("ঘ", "ঘড়ি", "⏰"),
-        BanglaLetter("ঙ", "ব্যাঙ", "🐸"),
-        BanglaLetter("চ", "চাঁদ", "🌙"),
-        BanglaLetter("ছ", "ছাতা", "☂️"),
-        BanglaLetter("জ", "জাহাজ", "🚢"),
-        BanglaLetter("ঝ", "ঝরনা", "🏞️"),
-        BanglaLetter("ঞ", "পঞ্চ", "👦"),
-        BanglaLetter("ট", "টমেটো", "🍅"),
-        BanglaLetter("ঠ", "ঠেলা", "🛒"),
-        BanglaLetter("ড", "ডাব", "🥥"),
-        BanglaLetter("ঢ", "ঢোল", "🥁"),
-        BanglaLetter("ণ", "হরিণ", "🦌"),
-        BanglaLetter("ত", "তরমুজ", "🍉"),
-        BanglaLetter("থ", "থালা", "🍽️"),
-        BanglaLetter("দ", "দোয়েল", "🐦"),
-        BanglaLetter("ধ", "ধান", "🌾"),
-        BanglaLetter("ন", "নৌকা", "🛶"),
-        BanglaLetter("প", "পাখি", "🦜"),
-        BanglaLetter("ফ", "ফুল", "🌸"),
-        BanglaLetter("ব", "বল", "⚽"),
-        BanglaLetter("ভ", "ভালুক", "🐻"),
-        BanglaLetter("ম", "মাছ", "🐠"),
-        BanglaLetter("য", "যমুনা", "🌊"),
-        BanglaLetter("র", "রথ", "🛺"),
-        BanglaLetter("ল", "লাটিম", "🪀"),
-        BanglaLetter("শ", "শাপলা", "🪷"),
-        BanglaLetter("ষ", "ষাঁড়", "🐂"),
-        BanglaLetter("স", "সাপ", "🐍"),
-        BanglaLetter("হ", "হাতি", "🐘"),
-        BanglaLetter("ড়", "ঘোড়া", "🐎"),
-        BanglaLetter("ঢ়", "আষাঢ়", "🌧️"),
-        BanglaLetter("য়", "ময়ূর", "🦚")
+        BanglaLesson("ক", "কাক", "🐦‍⬛", "ক-তে কাক। কালো কাক ডাকে কা কা।"),
+        BanglaLesson("খ", "খরগোশ", "🐰", "খ-তে খরগোশ। লাফিয়ে চলে ঘাসের উপর।"),
+        BanglaLesson("গ", "গরু", "🐄", "গ-তে গরু। ঘাস খেয়ে দেয় দুধ ভরপুর।"),
+        BanglaLesson("ঘ", "ঘড়ি", "⏰", "ঘ-তে ঘড়ি। টিকটিক করে সময় ধরি।"),
+        BanglaLesson("ঙ", "ব্যাঙ", "🐸", "ঙ-তে ব্যাঙ। বৃষ্টির জলে ডাকে ব্যাঙ।"),
+        BanglaLesson("চ", "চড়ুই", "🐦", "চ-তে চড়ুই। ছোট্ট পাখি উড়ে বেড়ায় খুশি।"),
+        BanglaLesson("ছ", "ছাতা", "☂️", "ছ-তে ছাতা। বৃষ্টি এলে মাথায় দিই তা।"),
+        BanglaLesson("জ", "জাহাজ", "🚢", "জ-তে জাহাজ। নদীর বুকে চলে সে আজ।"),
+        BanglaLesson("ঝ", "ঝরনা", "🏞️", "ঝ-তে ঝরনা। পাহাড় বেয়ে পড়ে ঝরঝর ধারা।"),
+        BanglaLesson("ঞ", "অঞ্জনা", "🌼", "ঞ-তে অঞ্জনা। শব্দের মাঝে ঞ-কে চেনা।"),
+        BanglaLesson("ট", "টমেটো", "🍅", "ট-তে টমেটো। লাল টমেটো দেখতে ভালো।"),
+        BanglaLesson("ঠ", "ঠেলাগাড়ি", "🛒", "ঠ-তে ঠেলাগাড়ি। ঠেলে নিয়ে যায় সবজি ভারী।"),
+        BanglaLesson("ড", "ডাব", "🥥", "ড-তে ডাব। মিষ্টি পানি খেতে জবাব!"),
+        BanglaLesson("ঢ", "ঢোল", "🥁", "ঢ-তে ঢোল। বাজে ঢোল, নাচে সবাই দোল।"),
+        BanglaLesson("ণ", "হরিণ", "🦌", "ণ-তে হরিণ। বনে ছুটে যায় সারা দিন।"),
+        BanglaLesson("ত", "তরমুজ", "🍉", "ত-তে তরমুজ। গরম দিনে খেতে মিষ্টি খুব।"),
+        BanglaLesson("থ", "থালা", "🍽️", "থ-তে থালা। থালায় খাবার সাজানো হলো।"),
+        BanglaLesson("দ", "দোয়েল", "🐦", "দ-তে দোয়েল। মিষ্টি সুরে গান সে গায় অবিরল।"),
+        BanglaLesson("ধ", "ধান", "🌾", "ধ-তে ধান। ধান থেকে হয় চাল, ভাত খেয়ে বাঁচে প্রাণ।"),
+        BanglaLesson("ন", "নৌকা", "🛶", "ন-তে নৌকা। নদীর জলে ভাসে একা।"),
+        BanglaLesson("প", "পাখি", "🦜", "প-তে পাখি। ডানা মেলে উড়ে যায় দেখি।"),
+        BanglaLesson("ফ", "ফুল", "🌸", "ফ-তে ফুল। বাগান করে তোলে সুন্দর ও কূল।"),
+        BanglaLesson("ব", "বল", "⚽", "ব-তে বল। খেলতে সবাই লাগে দল।"),
+        BanglaLesson("ভ", "ভালুক", "🐻", "ভ-তে ভালুক। বনের মাঝে থাকে সে এক।"),
+        BanglaLesson("ম", "মাছ", "🐟", "ম-তে মাছ। পানির মাঝে করে বসবাস।"),
+        BanglaLesson("য", "যমুনা", "🌊", "য-তে যমুনা। বাংলাদেশের নদী, বয়ে চলে সোনা।"),
+        BanglaLesson("র", "রথ", "🛺", "র-তে রথ। উৎসবে চলে পথের উপর।"),
+        BanglaLesson("ল", "লাটিম", "🪀", "ল-তে লাটিম। ঘুরতে থাকে টিমটিম।"),
+        BanglaLesson("শ", "শাপলা", "🪷", "শ-তে শাপলা। বাংলাদেশের জাতীয় ফুল, কী যে সুন্দর!"),
+        BanglaLesson("ষ", "ষাঁড়", "🐂", "ষ-তে ষাঁড়। মাঠে চলে শক্তি তার।"),
+        BanglaLesson("স", "সাপ", "🐍", "স-তে সাপ। সাবধানে থাকি, দূরে রাখি হাত।"),
+        BanglaLesson("হ", "হাতি", "🐘", "হ-তে হাতি। শুঁড় দুলিয়ে চলে হাতি।"),
+        BanglaLesson("ড়", "ঘোড়া", "🐎", "ড়-তে ঘোড়া। শব্দের মাঝে আছে ড-এ ফোঁটা জোড়া।"),
+        BanglaLesson("ঢ়", "আষাঢ়", "🌧️", "ঢ়-তে আষাঢ়। বৃষ্টি নামে ঝমঝম ধার।"),
+        BanglaLesson("য়", "ময়ূর", "🦚", "য়-তে ময়ূর। পেখম মেলে নাচে ভরপুর।")
     )
 
     Column(
@@ -97,77 +97,107 @@ fun BengaliAlphabetPage(
             Text("⬅ ফিরে যাও")
         }
 
-        Text(
-            "🌼 স্বরবর্ণ",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFFE76F51)
-        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Text(
+                "🌼 স্বরবর্ণ",
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFE76F51)
+            )
 
-        LetterGrid(vowels, speak)
+            vowels.forEach { lesson ->
+                BanglaLessonCard(lesson, speak)
+            }
 
-        Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(18.dp))
 
-        Text(
-            "🌻 ব্যঞ্জনবর্ণ",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF2A9D8F)
-        )
+            Text(
+                "🌻 ব্যঞ্জনবর্ণ",
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF2A9D8F)
+            )
 
-        LetterGrid(consonants, speak)
+            consonants.forEach { lesson ->
+                BanglaLessonCard(lesson, speak)
+            }
+        }
     }
 }
 
 @Composable
-private fun LetterGrid(
-    letters: List<BanglaLetter>,
+private fun BanglaLessonCard(
+    lesson: BanglaLesson,
     speak: (String, String) -> Unit
 ) {
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(3),
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = 360.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(letters) { item ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(112.dp)
-                    .clickable {
-                        speak(
-                            "${item.letter} তে ${item.word}",
-                            "bn"
-                        )
-                    },
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFFFE0B2)
+            .padding(vertical = 5.dp)
+            .clickable {
+                speak(
+                    "${lesson.letter} তে ${lesson.word}। ${lesson.rhyme}",
+                    "bn"
                 )
+            },
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
+        elevation = CardDefaults.cardElevation(3.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                lesson.picture,
+                fontSize = 42.sp,
+                modifier = Modifier.width(62.dp),
+                textAlign = TextAlign.Center
+            )
+
+            Column(
+                modifier = Modifier.weight(1f)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(5.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(item.picture, fontSize = 27.sp)
-                    Text(
-                        item.letter,
-                        fontSize = 27.sp,
-                        fontWeight = FontWeight.ExtraBold
+                Text(
+                    lesson.letter,
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF1565C0)
+                )
+
+                Text(
+                    "${lesson.letter} - ${lesson.word}",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF5D4037)
+                )
+
+                Text(
+                    lesson.rhyme,
+                    fontSize = 15.sp,
+                    lineHeight = 23.sp,
+                    color = Color(0xFF333333)
+                )
+            }
+
+            Button(
+                onClick = {
+                    speak(
+                        "${lesson.letter} তে ${lesson.word}। ${lesson.rhyme}",
+                        "bn"
                     )
-                    Text(
-                        "${item.letter} তে ${item.word}",
-                        fontSize = 12.sp,
-                        textAlign = TextAlign.Center
-                    )
-                    Text("🔊", fontSize = 13.sp)
-                }
+                },
+                contentPadding = PaddingValues(8.dp)
+            ) {
+                Text("🔊")
             }
         }
     }
