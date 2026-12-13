@@ -46,6 +46,18 @@ data class LearnItem(
     val picture: String
 )
 
+data class Poem(
+    val title: String,
+    val picture: String,
+    val lines: String
+)
+
+data class Story(
+    val title: String,
+    val picture: String,
+    val story: String
+)
+
 @Composable
 fun KidsLearningApp() {
     var showSplash by remember { mutableStateOf(true) }
@@ -247,12 +259,12 @@ fun KidsLearningHome(speak: (String, String) -> Unit) {
                     }
 
                     "বাংলা বর্ণমালা" ->
-                        AlphabetPage(bengaliLetters(), "bn", speak) {
+                        BengaliAlphabetPage(speak) {
                             selected = "Home"
                         }
 
                     "English Alphabet" ->
-                        AlphabetPage(englishLetters(), "en", speak) {
+                        AlphabetPage(englishLetters(), speak) {
                             selected = "Home"
                         }
 
@@ -277,57 +289,6 @@ fun KidsLearningHome(speak: (String, String) -> Unit) {
             }
         }
     }
-}
-
-fun bengaliLetters(): List<LearnItem> {
-    return listOf(
-        LearnItem("অ", "অজগর", "🐍"),
-        LearnItem("আ", "আম", "🥭"),
-        LearnItem("ই", "ইলিশ", "🐟"),
-        LearnItem("ঈ", "ঈগল", "🦅"),
-        LearnItem("উ", "উট", "🐪"),
-        LearnItem("ঊ", "ঊষা", "🌅"),
-        LearnItem("ঋ", "ঋষি", "🧘"),
-        LearnItem("এ", "একতারা", "🎸"),
-        LearnItem("ঐ", "ঐরাবত", "🐘"),
-        LearnItem("ও", "ওল", "🥔"),
-        LearnItem("ঔ", "ঔষধ", "💊"),
-        LearnItem("ক", "কলা", "🍌"),
-        LearnItem("খ", "খরগোশ", "🐰"),
-        LearnItem("গ", "গরু", "🐄"),
-        LearnItem("ঘ", "ঘড়ি", "⏰"),
-        LearnItem("ঙ", "ব্যাঙ", "🐸"),
-        LearnItem("চ", "চাঁদ", "🌙"),
-        LearnItem("ছ", "ছাতা", "☂️"),
-        LearnItem("জ", "জাহাজ", "🚢"),
-        LearnItem("ঝ", "ঝুড়ি", "🧺"),
-        LearnItem("ঞ", "অঞ্জলি", "🙏"),
-        LearnItem("ট", "টমেটো", "🍅"),
-        LearnItem("ঠ", "ঠেলাগাড়ি", "🛒"),
-        LearnItem("ড", "ডাব", "🥥"),
-        LearnItem("ঢ", "ঢোল", "🥁"),
-        LearnItem("ণ", "বীণা", "🎻"),
-        LearnItem("ত", "তরমুজ", "🍉"),
-        LearnItem("থ", "থালা", "🍽️"),
-        LearnItem("দ", "দোয়েল", "🐦"),
-        LearnItem("ধ", "ধান", "🌾"),
-        LearnItem("ন", "নৌকা", "🛶"),
-        LearnItem("প", "পাখি", "🦜"),
-        LearnItem("ফ", "ফুল", "🌸"),
-        LearnItem("ব", "বল", "⚽"),
-        LearnItem("ভ", "ভালুক", "🐻"),
-        LearnItem("ম", "মাছ", "🐠"),
-        LearnItem("য", "যন্ত্র", "⚙️"),
-        LearnItem("র", "রথ", "🛺"),
-        LearnItem("ল", "লাটিম", "🪀"),
-        LearnItem("শ", "শাপলা", "🪷"),
-        LearnItem("ষ", "ষাঁড়", "🐂"),
-        LearnItem("স", "সাপ", "🐍"),
-        LearnItem("হ", "হাতি", "🐘"),
-        LearnItem("ড়", "ঘোড়া", "🐎"),
-        LearnItem("ঢ়", "আষাঢ়", "🌧️"),
-        LearnItem("য়", "খেয়া", "⛵")
-    )
 }
 
 fun englishLetters(): List<LearnItem> {
@@ -359,19 +320,18 @@ fun englishLetters(): List<LearnItem> {
 @Composable
 fun AlphabetPage(
     data: List<LearnItem>,
-    language: String,
     speak: (String, String) -> Unit,
     onBack: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
-            if (language == "bn") "বাংলা বর্ণমালা" else "English Alphabet",
+            "🇬🇧 English Alphabet",
             fontSize = 23.sp,
             fontWeight = FontWeight.Bold
         )
 
         Button(onClick = onBack) {
-            Text("⬅ ফিরে যাও")
+            Text("⬅ Back")
         }
 
         LazyVerticalGrid(
@@ -387,13 +347,11 @@ fun AlphabetPage(
                         .fillMaxWidth()
                         .height(135.dp)
                         .clickable {
-                            speak("${item.letter}, ${item.word}", language)
+                            speak("${item.letter}, ${item.word}", "en")
                         },
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor =
-                            if (language == "bn") Color(0xFFFFD6A5)
-                            else Color(0xFFBDE0FE)
+                        containerColor = Color(0xFFBDE0FE)
                     )
                 ) {
                     Column(
@@ -410,7 +368,7 @@ fun AlphabetPage(
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(item.word, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text("🔊 শুনতে চাপ দাও", fontSize = 10.sp)
+                        Text("🔊 Listen", fontSize = 10.sp)
                     }
                 }
             }
@@ -514,12 +472,6 @@ fun MathExample(
         }
     }
 }
-
-data class Poem(
-    val title: String,
-    val picture: String,
-    val lines: String
-)
 
 @Composable
 fun PoemsPage(
@@ -657,12 +609,6 @@ fun EnglishRhymesPage(
         }
     }
 }
-
-data class Story(
-    val title: String,
-    val picture: String,
-    val story: String
-)
 
 @Composable
 fun StoriesPage(
