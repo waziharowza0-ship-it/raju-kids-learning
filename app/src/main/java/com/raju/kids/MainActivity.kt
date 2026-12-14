@@ -5,6 +5,7 @@ import android.media.MediaPlayer
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
@@ -453,7 +454,6 @@ fun englishLetters(): List<LearnItem> {
         LearnItem(letter.toString(), words[index].first, words[index].second)
     }
 }
-
 @Composable
 fun MathPage(
     speak: (String, String) -> Unit,
