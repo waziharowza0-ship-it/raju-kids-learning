@@ -29,46 +29,6 @@ private data class BanglaLesson(
 )
 
 private val vowelLessons = listOf(
-    BanglaLesson("অ", "অজগর", "🐍", "অ-তে অজগর আসছে তেড়ে,\nহাতে লাঠি নিয়ে যাব তারে মেরে।"),
-    BanglaLesson("আ", "আম", "🥭", "আ-তে আম, মিষ্টি যে ভারী,\nগাছ থেকে আম পেড়ে খাই সারি সারি।"),
-    BanglaLesson("ই", "ইঁদুর", "🐭", "ই-তে ইঁদুর, ছোট্ট তার ঘর,\nচুপিচুপি খায় সে খাবার।"),
-    BanglaLesson("ঈ", "ঈগল", "🦅", "ঈ-তে ঈগল, ডানা মেলে,\nনীল আকাশে উড়ে চলে।"),
-    BanglaLesson("উ", "উট", "🐪", "উ-তে উট, মরুর বুকে,\nহেঁটে চলে আপন সুখে।"),
-    BanglaLesson("ঊ", "ঊষা", "🌅", "ঊ-তে ঊষা, ভোরের আলো,\nনতুন দিনে লাগে ভালো।"),
-    BanglaLesson("ঋ", "ঋষি", "🧘", "ঋ-তে ঋষি, বনের মাঝে,\nধ্যান করেন সকাল-সাঁঝে।"),
-    BanglaLesson("এ", "একতারা", "🎸", "এ-তে একতারা, বাজে টুংটাং,\nবাউল গেয়ে ওঠে মনের গান।"),
-    BanglaLesson("ঐ", "ঐরাবত", "🐘", "ঐ-তে ঐরাবত, হাতি যে ভাই,\nশুঁড় দুলিয়ে হেঁটে যায়।"),
-
-package com.raju.kids
-
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-
-private data class BanglaLesson(
-    val letter: String,
-    val word: String,
-    val picture: String,
-    val rhyme: String
-)
-
-private val vowelLessons = listOf(
     BanglaLesson("অ", "অজগর", "🐍", "অজগরটি ওই আসছে তেড়ে।"),
     BanglaLesson("আ", "আম", "🥭", "আমটি আমি খাবো পেড়ে।"),
     BanglaLesson("ই", "ইঁদুর", "🐭", "ইঁদুর ছোটে গর্তের ভিতর।"),
@@ -165,11 +125,13 @@ fun BengaliAlphabetPage(
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFF4E342E)
                     )
+
                     Text(
                         "কোনটি শিখতে চাও?",
                         fontSize = 18.sp,
                         color = Color(0xFF4E342E)
                     )
+
                     Spacer(Modifier.height(25.dp))
 
                     Card(
@@ -239,6 +201,7 @@ fun BengaliAlphabetPage(
                     }
 
                     Spacer(Modifier.weight(1f))
+
                     Button(onClick = onBack) {
                         Text("হোমে ফিরে যাও")
                     }
@@ -295,11 +258,9 @@ private fun BanglaCollectionPage(
                     color = Color(0xFF4E342E),
                     modifier = Modifier.padding(top = 12.dp)
                 )
-                Text(
-                    subtitle,
-                    fontSize = 14.sp,
-                    color = Color(0xFF4E342E)
-                )
+
+                Text(subtitle, fontSize = 14.sp, color = Color(0xFF4E342E))
+
                 Text(
                     "🌳     ☁️       🦋       🌳",
                     fontSize = 25.sp,
@@ -316,6 +277,7 @@ private fun BanglaCollectionPage(
                 ) {
                     items(lessons.size) { index ->
                         val lesson = lessons[index]
+
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -355,6 +317,7 @@ private fun BanglaCollectionPage(
                 ) {
                     Text("ফিরে যাও")
                 }
+
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -372,6 +335,7 @@ private fun BanglaDetailPage(
     onNext: () -> Unit
 ) {
     val transition = rememberInfiniteTransition(label = "letterAnimation")
+
     val pulse by transition.animateFloat(
         initialValue = 0.94f,
         targetValue = 1.04f,
@@ -422,7 +386,9 @@ private fun BanglaDetailPage(
                 TextButton(onClick = onBack) {
                     Text("বর্ণগুলো", color = Color(0xFF4E342E))
                 }
+
                 Spacer(Modifier.weight(1f))
+
                 Text(
                     "${index + 1} / $total",
                     fontWeight = FontWeight.Bold,
@@ -431,16 +397,14 @@ private fun BanglaDetailPage(
             }
 
             Text("☁️       🌳       🦋       🌳", fontSize = 27.sp)
+
             Spacer(Modifier.height(5.dp))
 
             Box(
                 modifier = Modifier
                     .size(175.dp)
                     .scale(pulse)
-                    .background(
-                        Color.White.copy(alpha = 0.9f),
-                        CircleShape
-                    ),
+                    .background(Color.White.copy(alpha = 0.9f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -521,6 +485,7 @@ private fun BanglaDetailPage(
                 ) {
                     Text("আগের বর্ণ")
                 }
+
                 Button(
                     onClick = onNext,
                     enabled = index < total - 1
@@ -528,6 +493,7 @@ private fun BanglaDetailPage(
                     Text("পরের বর্ণ")
                 }
             }
+
             Spacer(Modifier.height(8.dp))
         }
     }
