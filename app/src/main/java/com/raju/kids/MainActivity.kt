@@ -375,171 +375,109 @@ fun PageHeader(
     }
 }
 
+
 @Composable
 fun AlphabetPage(
     data: List<LearnItem>,
     speak: (String, String) -> Unit,
     onBack: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF07133D))
+            .padding(horizontal = 8.dp)
+    ) {
         PageHeader(
-            "🇬🇧 English Alphabet",
-            "Come on! Let's learn A to Z.",
-            Color(0xFFBDE0FE),
+            "🌈 ENGLISH ALPHABET",
+            "Tap any letter to hear its pronunciation.",
+            Color(0xFF8E63CE),
             onBack
         )
 
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = GridCells.Fixed(4),
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(11.dp),
-            horizontalArrangement = Arrangement.spacedBy(11.dp),
-            contentPadding = PaddingValues(bottom = 15.dp)
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            contentPadding = PaddingValues(bottom = 8.dp)
         ) {
             items(data) { item ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(145.dp)
+                        .height(72.dp)
                         .clickable {
                             speak("${item.letter}, ${item.word}", "en")
                         },
-                    shape = RoundedCornerShape(23.dp),
+                    shape = RoundedCornerShape(13.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFFBDE0FE)
+                        containerColor = Color(0xFF14265B)
                     ),
-                    elevation = CardDefaults.cardElevation(3.dp)
+                    elevation = CardDefaults.cardElevation(4.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(item.picture, fontSize = 34.sp)
-                        Text(
-                            item.letter,
-                            fontSize = 30.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF245B9B)
-                        )
-                        Text(
-                            item.word,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text("🔊 Listen", fontSize = 11.sp)
-                    }
+                    Image(
+                        painter = painterResource(
+                            englishImage(item.letter)
+                        ),
+                        contentDescription = "${item.letter} for ${item.word}",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
+                    )
                 }
             }
         }
     }
 }
 
-fun englishLetters(): List<LearnItem> {
-    val words = listOf(
-        "Apple" to "🍎", "Ball" to "⚽",
-        "Cat" to "🐱", "Dog" to "🐶",
-        "Elephant" to "🐘", "Fish" to "🐟",
-        "Grapes" to "🍇", "Hen" to "🐔",
-        "Ice cream" to "🍦", "Jug" to "🫖",
-        "Kite" to "🪁", "Lion" to "🦁",
-        "Mango" to "🥭", "Nest" to "🪺",
-        "Orange" to "🍊", "Parrot" to "🦜",
-        "Queen" to "👑", "Rabbit" to "🐰",
-        "Sun" to "☀️", "Tiger" to "🐯",
-        "Umbrella" to "☂️", "Van" to "🚐",
-        "Watch" to "⌚", "Xylophone" to "🎼",
-        "Yak" to "🐂", "Zebra" to "🦓"
-    )
-
-    return ('A'..'Z').mapIndexed { index, letter ->
-        LearnItem(letter.toString(), words[index].first, words[index].second)
+fun englishImage(letter: String): Int {
+    return when (letter) {
+        "A" -> R.drawable.a_apple
+        "B" -> R.drawable.b_ball
+        "C" -> R.drawable.c_cat
+        "D" -> R.drawable.d_dog
+        "E" -> R.drawable.e_elephant
+        "F" -> R.drawable.f_fish
+        "G" -> R.drawable.g_grapes
+        "H" -> R.drawable.h_house
+        "I" -> R.drawable.i_ice_cream
+        "J" -> R.drawable.j_juice
+        "K" -> R.drawable.k_kite
+        "L" -> R.drawable.l_lion
+        "M" -> R.drawable.m_mango
+        "N" -> R.drawable.n_nest
+        "O" -> R.drawable.o_orange
+        "P" -> R.drawable.p_penguin
+        "Q" -> R.drawable.q_queen
+        "R" -> R.drawable.r_rose
+        "S" -> R.drawable.s_sun
+        "T" -> R.drawable.t_tree
+        "U" -> R.drawable.u_umbrella
+        "V" -> R.drawable.v_van
+        "W" -> R.drawable.w_watch
+        "X" -> R.drawable.x_xylophone
+        "Y" -> R.drawable.y_yacht
+        "Z" -> R.drawable.z_zebra
+        else -> R.drawable.a_apple
     }
 }
 
-@Composable
-fun MathPage(
-    speak: (String, String) -> Unit,
-    onBack: () -> Unit
-) {
-    val numbers = (1..20).toList()
+fun englishLetters(): List<LearnItem> {
+    val words = listOf(
+        "Apple", "Ball", "Cat", "Dog",
+        "Elephant", "Fish", "Grapes", "House",
+        "Ice Cream", "Juice", "Kite", "Lion",
+        "Mango", "Nest", "Orange", "Penguin",
+        "Queen", "Rose", "Sun", "Tree",
+        "Umbrella", "Van", "Watch", "Xylophone",
+        "Yacht", "Zebra"
+    )
 
-    Column(Modifier.fillMaxSize()) {
-        PageHeader(
-            "🔢 মজার অংক",
-            "সংখ্যা শেখো, গুনে দেখো ও হিসাব করো!",
-            Color(0xFFFFE082),
-            onBack
-        )
+    return ('A'..'Z').mapIndexed { index, letter ->
+        LearnItem(letter.toString(), words[index], "")
+    }
+}
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-        ) {
-            SectionTitle("🌟 ১ থেকে ২০ পর্যন্ত সংখ্যা")
-
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
-                modifier = Modifier.height(245.dp),
-                userScrollEnabled = false
-            ) {
-                items(numbers) { number ->
-                    Card(
-                        modifier = Modifier
-                            .padding(4.dp)
-                            .height(68.dp)
-                            .clickable {
-                                speak(number.toString(), "bn")
-                            },
-                        shape = RoundedCornerShape(17.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color(0xFFFFE082)
-                        )
-                    ) {
-                        Box(
-                            Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                number.toString(),
-                                fontSize = 25.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Brown
-                            )
-                        }
-                    }
-                }
-            }
-
-            MathExample(
-                "➕ যোগ করি",
-                "১ + ১ = ২",
-                "🍎 + 🍎 = 🍎🍎",
-                Color(0xFFCDEAC0)
-            ) {
-                speak("এক যোগ এক সমান দুই", "bn")
-            }
-
-            MathExample(
-                "➖ বিয়োগ করি",
-                "৩ - ১ = ২",
-                "🍌🍌🍌 থেকে 🍌 বাদ দিলে 🍌🍌",
-                Color(0xFFFFD6A5)
-            ) {
-                speak("তিন বিয়োগ এক সমান দুই", "bn")
-            }
-
-            MathExample(
-                "🔺 আকার চিনি",
-                "বৃত্ত • বর্গ • ত্রিভুজ",
-                "⭕  ◼️  🔺",
-                Color(0xFFE2C6FF)
-            ) {
-                speak("বৃত্ত, বর্গ, ত্রিভুজ", "bn")
-            }
 
             MathExample(
                 "⭐ গুনে দেখি",
