@@ -1,6 +1,8 @@
 
 package com.raju.kids
 
+import android.app.Activity
+import android.content.pm.ActivityInfo
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -21,8 +23,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.foundation.Image
 
 private data class BanglaLesson(
     val letter: String,
@@ -337,6 +337,19 @@ private fun BanglaDetailPage(
     onPrevious: () -> Unit,
     onNext: () -> Unit
 ) {
+    val context = LocalContext.current
+    val activity = context as? Activity
+
+    DisposableEffect(activity) {
+        activity?.requestedOrientation =
+            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+
+        onDispose {
+            activity?.requestedOrientation =
+                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        }
+    }
+
     val transition = rememberInfiniteTransition(label = "letterAnimation")
 
     val pulse by transition.animateFloat(
@@ -364,30 +377,29 @@ private fun BanglaDetailPage(
         else -> 0
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color(0xFF8EDCCB),
-                        Color(0xFFFFE8AC),
-                        Color(0xFFB8E5A5)
-                    )
-                )
-            )
-            .padding(14.dp)
-    ) {
-        Column(
+    Box(modifier = Modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(R.drawable.bn_learning_scene),
+            contentDescription = "প্রকৃতির দৃশ্য",
             modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            contentScale = ContentScale.Crop
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 18.dp, vertical = 8.dp)
         ) {
             Row(
-                Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(onClick = onBack) {
-                    Text("বর্ণগুলো", color = Color(0xFF4E342E))
+                    Text(
+                        "বর্ণগুলো",
+                        color = Color(0xFF4E342E),
+                        fontWeight = FontWeight.Bold
+                    )
                 }
 
                 Spacer(Modifier.weight(1f))
@@ -399,83 +411,94 @@ private fun BanglaDetailPage(
                 )
             }
 
-            Text("☁️       🌳       🦋       🌳", fontSize = 27.sp)
+            Spacer(Modifier.weight(1f))
 
-            Spacer(Modifier.height(5.dp))
-
-            Box(
+            Row(
                 modifier = Modifier
-                    .size(175.dp)
-                    .scale(pulse)
-                    .background(Color.White.copy(alpha = 0.9f), CircleShape),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .weight(4f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                Text(
-                    lesson.letter,
-                    fontSize = 105.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF245B9B)
-                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(170.dp)
+                            .scale(pulse)
+                            .background(
+                                Color.White.copy(alpha = 0.94f),
+                                CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            lesson.letter,
+                            fontSize = 105.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFF245B9B)
+                        )
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (imageRes != 0) {
+                        Image(
+                            painter = painterResource(imageRes),
+                            contentDescription = lesson.word,
+                            modifier = Modifier.size(180.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                    } else {
+                        Text(lesson.picture, fontSize = 110.sp)
+                    }
+                }
             }
 
-            Spacer(Modifier.height(12.dp))
-
-            if (imageRes != 0) {
-                androidx.compose.foundation.Image(
-                    painter = painterResource(imageRes),
-                    contentDescription = lesson.word,
-                    modifier = Modifier.size(165.dp),
-                    contentScale = ContentScale.Fit
-                )
-            } else {
-                Text(lesson.picture, fontSize = 105.sp)
-            }
-
-            Text(
-                "${lesson.letter}-তে ${lesson.word}",
-                fontSize = 27.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF4E342E),
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
 
             Card(
-                shape = RoundedCornerShape(22.dp),
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color.White.copy(alpha = 0.9f)
-                )
+                    containerColor = Color(0xFFFFE4B5).copy(alpha = 0.96f)
+                ),
+                elevation = CardDefaults.cardElevation(5.dp)
             ) {
-                Text(
-                    lesson.rhyme,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(15.dp),
-                    fontSize = 20.sp,
-                    lineHeight = 31.sp,
-                    textAlign = TextAlign.Center,
-                    color = Color(0xFF4E342E)
-                )
-            }
-
-            Spacer(Modifier.height(10.dp))
-
-            Button(
-                onClick = {
-                    speak(
-                        "${lesson.letter}। ${lesson.letter}-তে ${lesson.word}। ${lesson.rhyme}",
-                        "bn"
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        "${lesson.letter}-তে ${lesson.word}",
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFF4E342E),
+                        textAlign = TextAlign.Center
                     )
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF249B78)
-                )
-            ) {
-                Text("ছড়া শোনো", fontSize = 18.sp)
+
+                    Text(
+                        lesson.rhyme,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF4E342E),
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(5.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -490,14 +513,26 @@ private fun BanglaDetailPage(
                 }
 
                 Button(
+                    onClick = {
+                        speak(
+                            "${lesson.letter}। ${lesson.letter}-তে ${lesson.word}। ${lesson.rhyme}",
+                            "bn"
+                        )
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF249B78)
+                    )
+                ) {
+                    Text("🔊 শোনো", fontSize = 17.sp)
+                }
+
+                Button(
                     onClick = onNext,
                     enabled = index < total - 1
                 ) {
                     Text("পরের বর্ণ")
                 }
             }
-
-            Spacer(Modifier.height(8.dp))
         }
     }
 }
