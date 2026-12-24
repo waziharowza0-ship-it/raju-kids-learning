@@ -38,7 +38,9 @@ private val Orange = Color(0xFFFFB45F)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { KidsLearningApp() }
+        setContent {
+            KidsLearningApp()
+        }
     }
 }
 
@@ -103,7 +105,9 @@ fun KidsLearningApp() {
 
     MaterialTheme {
         if (showSplash) {
-            SplashScreen { showSplash = false }
+            SplashScreen {
+                showSplash = false
+            }
         } else {
             KidsLearningHome(speak)
         }
@@ -115,6 +119,7 @@ fun SplashScreen(onFinished: () -> Unit) {
     val context = LocalContext.current
 
     val transition = rememberInfiniteTransition(label = "intro")
+
     val imageScale by transition.animateFloat(
         initialValue = 0.96f,
         targetValue = 1.04f,
@@ -126,9 +131,15 @@ fun SplashScreen(onFinished: () -> Unit) {
     )
 
     DisposableEffect(Unit) {
-        val player = MediaPlayer.create(context, R.raw.raju_intro_music)
+        val player = MediaPlayer.create(
+            context,
+            R.raw.raju_intro_music
+        )
         player?.start()
-        onDispose { player?.release() }
+
+        onDispose {
+            player?.release()
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -165,14 +176,22 @@ fun SplashScreen(onFinished: () -> Unit) {
                 fontWeight = FontWeight.ExtraBold,
                 color = Brown
             )
-            Text("চলো মজা করে শিখি! 🌈", fontSize = 21.sp)
+
+            Text(
+                "চলো মজা করে শিখি! 🌈",
+                fontSize = 21.sp
+            )
         }
     }
 }
 
 @Composable
-fun KidsLearningHome(speak: (String, String) -> Unit) {
-    var selected by remember { mutableStateOf("Home") }
+fun KidsLearningHome(
+    speak: (String, String) -> Unit
+) {
+    var selected by remember {
+        mutableStateOf("Home")
+    }
 
     val lessons = listOf(
         Lesson("অ", "বাংলা বর্ণমালা", "স্বরবর্ণ ও ব্যঞ্জনবর্ণ", Color(0xFFFFD6A5)),
@@ -208,6 +227,7 @@ fun KidsLearningHome(speak: (String, String) -> Unit) {
                         ) {
                             Text("🦁", fontSize = 32.sp)
                             Spacer(Modifier.width(7.dp))
+
                             Column {
                                 Text(
                                     "RAJU Kids Learning",
@@ -286,7 +306,10 @@ fun KidsLearningHome(speak: (String, String) -> Unit) {
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    Text(lesson.emoji, fontSize = 22.sp)
+                                    Text(
+                                        lesson.emoji,
+                                        fontSize = 22.sp
+                                    )
                                     Text(
                                         lesson.title,
                                         fontSize = 11.sp,
@@ -309,28 +332,44 @@ fun KidsLearningHome(speak: (String, String) -> Unit) {
                 }
 
                 "বাংলা বর্ণমালা" ->
-                    BengaliAlphabetPage(speak) { selected = "Home" }
+                    BengaliAlphabetPage(speak) {
+                        selected = "Home"
+                    }
 
                 "English Alphabet" ->
-                    AlphabetPage(englishLetters(), speak) { selected = "Home" }
+                    AlphabetPage(englishLetters(), speak) {
+                        selected = "Home"
+                    }
 
                 "অংক" ->
-                    MathPage(speak) { selected = "Home" }
+                    MathPage(speak) {
+                        selected = "Home"
+                    }
 
                 "বাংলা ছড়া" ->
-                    PoemsPage(speak) { selected = "Home" }
+                    PoemsPage(speak) {
+                        selected = "Home"
+                    }
 
                 "English Rhymes" ->
-                    EnglishRhymesPage(speak) { selected = "Home" }
+                    EnglishRhymesPage(speak) {
+                        selected = "Home"
+                    }
 
                 "বাংলা গল্প" ->
-                    StoriesPage(speak) { selected = "Home" }
+                    StoriesPage(speak) {
+                        selected = "Home"
+                    }
 
                 "English Stories" ->
-                    EnglishStoriesPage(speak) { selected = "Home" }
+                    EnglishStoriesPage(speak) {
+                        selected = "Home"
+                    }
 
                 "কুইজ" ->
-                    QuizPage { selected = "Home" }
+                    QuizPage {
+                        selected = "Home"
+                    }
             }
         }
     }
@@ -349,7 +388,9 @@ fun PageHeader(
                 .fillMaxWidth()
                 .padding(top = 12.dp, bottom = 10.dp),
             shape = RoundedCornerShape(23.dp),
-            colors = CardDefaults.cardColors(containerColor = color)
+            colors = CardDefaults.cardColors(
+                containerColor = color
+            )
         ) {
             Column(Modifier.padding(15.dp)) {
                 Text(
@@ -358,7 +399,11 @@ fun PageHeader(
                     fontWeight = FontWeight.ExtraBold,
                     color = Brown
                 )
-                Text(subtitle, fontSize = 14.sp, color = Brown)
+                Text(
+                    subtitle,
+                    fontSize = 14.sp,
+                    color = Brown
+                )
             }
         }
 
@@ -371,10 +416,10 @@ fun PageHeader(
         ) {
             Text("⬅ হোমে ফিরে যাও")
         }
+
         Spacer(Modifier.height(8.dp))
     }
 }
-
 
 @Composable
 fun AlphabetPage(
@@ -408,7 +453,10 @@ fun AlphabetPage(
                         .fillMaxWidth()
                         .height(72.dp)
                         .clickable {
-                            speak("${item.letter}, ${item.word}", "en")
+                            speak(
+                                "${item.letter}, ${item.word}",
+                                "en"
+                            )
                         },
                     shape = RoundedCornerShape(13.dp),
                     colors = CardDefaults.cardColors(
@@ -420,7 +468,8 @@ fun AlphabetPage(
                         painter = painterResource(
                             englishImage(item.letter)
                         ),
-                        contentDescription = "${item.letter} for ${item.word}",
+                        contentDescription =
+                            "${item.letter} for ${item.word}",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit
                     )
@@ -478,6 +527,68 @@ fun englishLetters(): List<LearnItem> {
     }
 }
 
+@Composable
+fun MathPage(
+    speak: (String, String) -> Unit,
+    onBack: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 8.dp)
+    ) {
+        PageHeader(
+            "🔢 মজার অংক",
+            "সংখ্যা গুনি, যোগ-বিয়োগ শিখি!",
+            Color(0xFFFFE082),
+            onBack
+        )
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            SectionTitle("১ থেকে ২০ পর্যন্ত সংখ্যা")
+
+            MathExample(
+                "🔢 সংখ্যা গুনি",
+                "এক, দুই, তিন, চার, পাঁচ, ছয়, সাত, আট, নয়, দশ",
+                "1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟",
+                Color(0xFFFFE082)
+            ) {
+                speak(
+                    "এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ",
+                    "bn"
+                )
+            }
+
+            MathExample(
+                "➕ যোগ করি",
+                "২ + ৩ = ৫",
+                "🍎🍎 + 🍎🍎🍎 = 🍎🍎🍎🍎🍎",
+                Color(0xFFCDEAC0)
+            ) {
+                speak("দুই যোগ তিন সমান পাঁচ", "bn")
+            }
+
+            MathExample(
+                "➖ বিয়োগ করি",
+                "৫ - ২ = ৩",
+                "⭐ ⭐ ⭐ ⭐ ⭐ থেকে ⭐ ⭐ বাদ দিলে ⭐ ⭐ ⭐",
+                Color(0xFFBDE0FE)
+            ) {
+                speak("পাঁচ থেকে দুই বাদ দিলে তিন", "bn")
+            }
+
+            MathExample(
+                "🔺 আকার চিনে নিই",
+                "বৃত্ত, ত্রিভুজ, বর্গ",
+                "🔴  🔺  🟦",
+                Color(0xFFFFD6E0)
+            ) {
+                speak("বৃত্ত, ত্রিভুজ, বর্গ", "bn")
+            }
 
             MathExample(
                 "⭐ গুনে দেখি",
@@ -515,7 +626,9 @@ fun MathExample(
             .fillMaxWidth()
             .padding(vertical = 7.dp),
         shape = RoundedCornerShape(23.dp),
-        colors = CardDefaults.cardColors(containerColor = color)
+        colors = CardDefaults.cardColors(
+            containerColor = color
+        )
     ) {
         Column(
             modifier = Modifier
@@ -523,9 +636,14 @@ fun MathExample(
                 .padding(15.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(title, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Text(
+                title,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold
+            )
             Text(detail, fontSize = 19.sp)
             Text(pictures, fontSize = 26.sp)
+
             Button(
                 onClick = onListen,
                 shape = RoundedCornerShape(18.dp)
@@ -662,7 +780,9 @@ fun ContentCard(
             .fillMaxWidth()
             .padding(vertical = 7.dp),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = color),
+        colors = CardDefaults.cardColors(
+            containerColor = color
+        ),
         elevation = CardDefaults.cardElevation(3.dp)
     ) {
         Column(
@@ -672,13 +792,16 @@ fun ContentCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(picture, fontSize = 43.sp)
+
             Text(
                 title,
                 fontSize = 21.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Brown
             )
+
             Spacer(Modifier.height(7.dp))
+
             Text(
                 text,
                 fontSize = 17.sp,
@@ -686,7 +809,9 @@ fun ContentCard(
                 lineHeight = 27.sp,
                 color = Brown
             )
+
             Spacer(Modifier.height(8.dp))
+
             Button(
                 onClick = onListen,
                 shape = RoundedCornerShape(18.dp)
@@ -801,8 +926,13 @@ fun EnglishStoriesPage(
 
 @Composable
 fun QuizPage(onBack: () -> Unit) {
-    var answer by remember { mutableStateOf("") }
-    var submitted by remember { mutableStateOf(false) }
+    var answer by remember {
+        mutableStateOf("")
+    }
+
+    var submitted by remember {
+        mutableStateOf(false)
+    }
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(
@@ -823,6 +953,7 @@ fun QuizPage(onBack: () -> Unit) {
         ) {
             Column(Modifier.padding(18.dp)) {
                 Text("🌟 প্রশ্ন ১", fontSize = 17.sp)
+
                 Text(
                     "আম কোন অক্ষর দিয়ে শুরু?",
                     fontSize = 22.sp,
@@ -843,8 +974,11 @@ fun QuizPage(onBack: () -> Unit) {
                             },
                         shape = RoundedCornerShape(17.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (answer == option)
-                                Color(0xFFFFDFA8) else Color.White
+                            containerColor =
+                                if (answer == option)
+                                    Color(0xFFFFDFA8)
+                                else
+                                    Color.White
                         )
                     ) {
                         Row(
@@ -858,13 +992,19 @@ fun QuizPage(onBack: () -> Unit) {
                                     submitted = false
                                 }
                             )
-                            Text(option, fontSize = 24.sp)
+
+                            Text(
+                                option,
+                                fontSize = 24.sp
+                            )
                         }
                     }
                 }
 
                 Button(
-                    onClick = { submitted = true },
+                    onClick = {
+                        submitted = true
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp)
                 ) {
@@ -873,8 +1013,10 @@ fun QuizPage(onBack: () -> Unit) {
 
                 if (submitted) {
                     Text(
-                        if (answer == "আ") "🎉 বাহ! সঠিক উত্তর!"
-                        else "আবার চেষ্টা করো! ❤️",
+                        if (answer == "আ")
+                            "🎉 বাহ! সঠিক উত্তর!"
+                        else
+                            "আবার চেষ্টা করো! ❤️",
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
                         color = Brown
