@@ -1,3 +1,4 @@
+
 package com.raju.kids
 
 import android.os.Bundle
@@ -195,108 +196,111 @@ fun KidsLearningHome(speak: (String, String) -> Unit) {
         ) {
             when (selected) {
                 "Home" -> {
-                    Spacer(Modifier.height(20.dp))
                     Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("🦁", fontSize = 39.sp)
-                        Spacer(Modifier.width(9.dp))
-                        Column {
-                            Text(
-                                "RAJU Kids Learning",
-                                fontSize = 23.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Brown
-                            )
-                            Text(
-                                "চলো মজা করে শিখি! 🌈",
-                                fontSize = 15.sp,
-                                color = Brown
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(18.dp))
-
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(25.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color(0xFFFFDFA8)
-                        )
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(17.dp)
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                "হ্যালো ছোট্ট বন্ধু! ❤️",
-                                fontSize = 23.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Brown
+                            Text("🦁", fontSize = 32.sp)
+                            Spacer(Modifier.width(7.dp))
+                            Column {
+                                Text(
+                                    "RAJU Kids Learning",
+                                    fontSize = 19.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Brown
+                                )
+                                Text(
+                                    "চলো মজা করে শিখি! 🌈",
+                                    fontSize = 11.sp,
+                                    color = Brown
+                                )
+                            }
+                        }
+
+                        Card(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                            shape = RoundedCornerShape(17.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color(0xFFFFDFA8)
                             )
-                            Text(
-                                "আজ কী শিখতে চাও?",
-                                fontSize = 17.sp,
-                                color = Brown
-                            )
-                            Text("🌻 🦋 🌈", fontSize = 27.sp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        "হ্যালো ছোট্ট বন্ধু! ❤️",
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Brown
+                                    )
+                                    Text(
+                                        "আজ কী শিখতে চাও?",
+                                        fontSize = 11.sp,
+                                        color = Brown
+                                    )
+                                }
+                                Text("🌻 🦋 🌈", fontSize = 19.sp)
+                            }
                         }
                     }
 
-                    Spacer(Modifier.height(17.dp))
-
-                    Text(
-                        "✨ শেখার মজার জগৎ",
-                        fontSize = 21.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Brown
-                    )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(7.dp))
 
                     LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
+                        columns = GridCells.Fixed(4),
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(13.dp),
-                        horizontalArrangement = Arrangement.spacedBy(13.dp),
-                        contentPadding = PaddingValues(bottom = 15.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(9.dp),
+                        contentPadding = PaddingValues(bottom = 5.dp)
                     ) {
                         items(lessons) { lesson ->
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(155.dp)
+                                    .height(68.dp)
                                     .clickable {
                                         selected = lesson.title
                                     },
-                                shape = RoundedCornerShape(25.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 colors = CardDefaults.cardColors(
                                     containerColor = lesson.color
                                 ),
-                                elevation = CardDefaults.cardElevation(4.dp)
+                                elevation = CardDefaults.cardElevation(3.dp)
                             ) {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .padding(10.dp),
+                                        .padding(4.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    Text(lesson.emoji, fontSize = 43.sp)
-                                    Spacer(Modifier.height(5.dp))
+                                    Text(lesson.emoji, fontSize = 22.sp)
                                     Text(
                                         lesson.title,
-                                        fontSize = 16.sp,
+                                        fontSize = 11.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         textAlign = TextAlign.Center,
-                                        color = Brown
+                                        color = Brown,
+                                        maxLines = 1
                                     )
                                     Text(
                                         lesson.subtitle,
-                                        fontSize = 11.sp,
+                                        fontSize = 8.sp,
                                         textAlign = TextAlign.Center,
-                                        color = Brown
+                                        color = Brown,
+                                        maxLines = 1
                                     )
                                 }
                             }
@@ -454,6 +458,7 @@ fun englishLetters(): List<LearnItem> {
         LearnItem(letter.toString(), words[index].first, words[index].second)
     }
 }
+
 @Composable
 fun MathPage(
     speak: (String, String) -> Unit,
