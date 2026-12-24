@@ -1,8 +1,6 @@
 
 package com.raju.kids
 
-import android.app.Activity
-import android.content.pm.ActivityInfo
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -22,7 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
 
 private data class BanglaLesson(
     val letter: String,
@@ -116,56 +113,61 @@ fun BengaliAlphabetPage(
                             listOf(Color(0xFF9BE7D8), Color(0xFFFFE8A8))
                         )
                     )
-                    .padding(18.dp)
+                    .padding(16.dp)
             ) {
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
                         "বাংলা বর্ণমালা",
-                        fontSize = 27.sp,
+                        fontSize = 29.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFF4E342E)
                     )
 
                     Text(
-                        "কোনটি শিখতে চাও?",
-                        fontSize = 18.sp,
+                        "চলো মজা করে বাংলা শিখি!",
+                        fontSize = 17.sp,
                         color = Color(0xFF4E342E)
                     )
 
-                    Spacer(Modifier.height(25.dp))
+                    Spacer(Modifier.height(20.dp))
 
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(175.dp)
+                            .height(190.dp)
                             .clickable { section = "vowels" },
                         shape = RoundedCornerShape(28.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = Color(0xFFFFDFA8)
-                        )
+                        ),
+                        elevation = CardDefaults.cardElevation(5.dp)
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(15.dp),
+                                .padding(12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Text("🌼", fontSize = 43.sp)
+                            Text("🌼", fontSize = 45.sp)
                             Text(
                                 "স্বরবর্ণ",
-                                fontSize = 27.sp,
+                                fontSize = 28.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color(0xFF5D4037)
                             )
                             Text(
                                 "অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ",
                                 fontSize = 19.sp,
-                                color = Color(0xFF5D4037)
+                                color = Color(0xFF5D4037),
+                                textAlign = TextAlign.Center
                             )
+                            Text("১১টি বর্ণ", fontSize = 14.sp)
                         }
                     }
 
@@ -174,24 +176,25 @@ fun BengaliAlphabetPage(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(175.dp)
+                            .height(190.dp)
                             .clickable { section = "consonants" },
                         shape = RoundedCornerShape(28.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = Color(0xFFBDE0FE)
-                        )
+                        ),
+                        elevation = CardDefaults.cardElevation(5.dp)
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(15.dp),
+                                .padding(12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Text("🌻", fontSize = 43.sp)
+                            Text("🌻", fontSize = 45.sp)
                             Text(
                                 "ব্যঞ্জনবর্ণ",
-                                fontSize = 27.sp,
+                                fontSize = 28.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color(0xFF245B9B)
                             )
@@ -200,10 +203,11 @@ fun BengaliAlphabetPage(
                                 fontSize = 19.sp,
                                 color = Color(0xFF245B9B)
                             )
+                            Text("৩৫টি বর্ণ", fontSize = 14.sp)
                         }
                     }
 
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(20.dp))
 
                     Button(onClick = onBack) {
                         Text("হোমে ফিরে যাও")
@@ -288,7 +292,7 @@ private fun BanglaCollectionPage(
                                 .clickable { selectedIndex = index },
                             shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = Color.White.copy(alpha = 0.88f)
+                                containerColor = Color.White.copy(alpha = 0.92f)
                             ),
                             elevation = CardDefaults.cardElevation(3.dp)
                         ) {
@@ -337,19 +341,6 @@ private fun BanglaDetailPage(
     onPrevious: () -> Unit,
     onNext: () -> Unit
 ) {
-    val context = LocalContext.current
-    val activity = context as? Activity
-
-    DisposableEffect(activity) {
-        activity?.requestedOrientation =
-            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-
-        onDispose {
-            activity?.requestedOrientation =
-                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        }
-    }
-
     val transition = rememberInfiniteTransition(label = "letterAnimation")
 
     val pulse by transition.animateFloat(
@@ -388,7 +379,9 @@ private fun BanglaDetailPage(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 18.dp, vertical = 8.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -396,7 +389,7 @@ private fun BanglaDetailPage(
             ) {
                 TextButton(onClick = onBack) {
                     Text(
-                        "বর্ণগুলো",
+                        "← বর্ণগুলো",
                         color = Color(0xFF4E342E),
                         fontWeight = FontWeight.Bold
                     )
@@ -411,86 +404,68 @@ private fun BanglaDetailPage(
                 )
             }
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(8.dp))
 
-            Row(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(4f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceEvenly
+                    .size(145.dp)
+                    .scale(pulse)
+                    .background(
+                        Color.White.copy(alpha = 0.94f),
+                        CircleShape
+                    ),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(170.dp)
-                            .scale(pulse)
-                            .background(
-                                Color.White.copy(alpha = 0.94f),
-                                CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            lesson.letter,
-                            fontSize = 105.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF245B9B)
-                        )
-                    }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (imageRes != 0) {
-                        Image(
-                            painter = painterResource(imageRes),
-                            contentDescription = lesson.word,
-                            modifier = Modifier.size(180.dp),
-                            contentScale = ContentScale.Fit
-                        )
-                    } else {
-                        Text(lesson.picture, fontSize = 110.sp)
-                    }
-                }
+                Text(
+                    lesson.letter,
+                    fontSize = 100.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF245B9B)
+                )
             }
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(12.dp))
+
+            if (imageRes != 0) {
+                Image(
+                    painter = painterResource(imageRes),
+                    contentDescription = lesson.word,
+                    modifier = Modifier.size(145.dp),
+                    contentScale = ContentScale.Fit
+                )
+            } else {
+                Text(lesson.picture, fontSize = 100.sp)
+            }
+
+            Spacer(Modifier.height(8.dp))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFFFE4B5).copy(alpha = 0.96f)
+                    containerColor = Color(0xFFFFE4B5).copy(alpha = 0.97f)
                 ),
                 elevation = CardDefaults.cardElevation(5.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                        .padding(14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
                         "${lesson.letter}-তে ${lesson.word}",
-                        fontSize = 25.sp,
+                        fontSize = 26.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFF4E342E),
                         textAlign = TextAlign.Center
                     )
 
+                    Spacer(Modifier.height(6.dp))
+
                     Text(
                         lesson.rhyme,
-                        fontSize = 18.sp,
+                        fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF4E342E),
                         textAlign = TextAlign.Center
@@ -498,12 +473,28 @@ private fun BanglaDetailPage(
                 }
             }
 
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(12.dp))
+
+            Button(
+                onClick = {
+                    speak(
+                        "${lesson.letter}। ${lesson.letter}-তে ${lesson.word}। ${lesson.rhyme}",
+                        "bn"
+                    )
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF249B78)
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("🔊 শোনো", fontSize = 19.sp)
+            }
+
+            Spacer(Modifier.height(8.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 OutlinedButton(
                     onClick = onPrevious,
@@ -513,26 +504,14 @@ private fun BanglaDetailPage(
                 }
 
                 Button(
-                    onClick = {
-                        speak(
-                            "${lesson.letter}। ${lesson.letter}-তে ${lesson.word}। ${lesson.rhyme}",
-                            "bn"
-                        )
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF249B78)
-                    )
-                ) {
-                    Text("🔊 শোনো", fontSize = 17.sp)
-                }
-
-                Button(
                     onClick = onNext,
                     enabled = index < total - 1
                 ) {
                     Text("পরের বর্ণ")
                 }
             }
+
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
