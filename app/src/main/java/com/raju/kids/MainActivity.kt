@@ -185,7 +185,6 @@ fun SplashScreen(onFinished: () -> Unit) {
         }
     }
 }
-    
 @Composable
 fun KidsLearningHome(
     speak: (String, String) -> Unit
@@ -322,7 +321,6 @@ fun KidsLearningHome(
                     )
                 }
 
-                // অক্ষর ও সংখ্যার জীবন্ত খেলার মাঠ
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -345,80 +343,71 @@ fun KidsLearningHome(
                             color = Brown
                         )
 
-                        // বাংলা স্বরবর্ণ ও সংখ্যা
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 12.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
-                            listOf("অ", "আ", "ই", "ঈ", "উ", "ঊ").forEachIndexed { i, item ->
-                                AnimatedPlayEmoji(
-                                    emoji = item,
-                                    color = listOf(
-                                        Pink, Orange, Purple,
-                                        Green, Blue, Pink
-                                    )[i],
-                                    onClick = { speak(item, "bn") }
-                                )
-                            }
+                            listOf("অ", "আ", "ই", "ঈ", "উ", "ঊ")
+                                .forEachIndexed { i, item ->
+                                    AnimatedPlayEmoji(
+                                        item,
+                                        listOf(Pink, Orange, Purple, Green, Blue, Pink)[i]
+                                    ) {
+                                        speak(item, "bn")
+                                    }
+                                }
                         }
 
-                        // ব্যঞ্জনবর্ণ
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 8.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
-                            listOf("ক", "খ", "গ", "ঘ", "ঙ").forEachIndexed { i, item ->
-                                AnimatedPlayEmoji(
-                                    emoji = item,
-                                    color = listOf(
-                                        Purple, Green, Orange,
-                                        Pink, Blue
-                                    )[i],
-                                    onClick = { speak(item, "bn") }
-                                )
-                            }
+                            listOf("ক", "খ", "গ", "ঘ", "ঙ")
+                                .forEachIndexed { i, item ->
+                                    AnimatedPlayEmoji(
+                                        item,
+                                        listOf(Purple, Green, Orange, Pink, Blue)[i]
+                                    ) {
+                                        speak(item, "bn")
+                                    }
+                                }
                         }
 
-                        // সংখ্যা
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 8.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
-                            listOf("১", "২", "৩", "৪", "৫", "৬", "৭").forEachIndexed { i, item ->
-                                AnimatedPlayEmoji(
-                                    emoji = item,
-                                    color = listOf(
-                                        Orange, Pink, Green,
-                                        Purple, Blue, Orange, Pink
-                                    )[i],
-                                    onClick = { speak(item, "bn") }
-                                )
-                            }
+                            listOf("১", "২", "৩", "৪", "৫", "৬", "৭")
+                                .forEachIndexed { i, item ->
+                                    AnimatedPlayEmoji(
+                                        item,
+                                        listOf(Orange, Pink, Green, Purple, Blue, Orange, Pink)[i]
+                                    ) {
+                                        speak(item, "bn")
+                                    }
+                                }
                         }
 
-                        // English letters
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 8.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
-                            listOf("A", "B", "C", "D", "E", "F").forEach { item ->
-                                AnimatedPlayEmoji(
-                                    emoji = item,
-                                    color = Purple,
-                                    onClick = { speak(item, "en") }
-                                )
-                            }
+                            listOf("A", "B", "C", "D", "E", "F")
+                                .forEach { item ->
+                                    AnimatedPlayEmoji(item, Purple) {
+                                        speak(item, "en")
+                                    }
+                                }
                         }
 
-                        // তোমার দেওয়া আসল তিনটি ছবি
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -468,7 +457,6 @@ fun KidsLearningHome(
                     }
                 }
 
-                // প্রাণীদের খেলার মাঠ
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -654,8 +642,6 @@ fun KidsLearningHome(
         }
     }
 }
-
-
 @Composable
 private fun AnimatedPlayEmoji(
     emoji: String,
@@ -781,6 +767,7 @@ fun PageHeader(
         Spacer(Modifier.height(8.dp))
     }
 }
+
 @Composable
 fun AlphabetPage(
     data: List<LearnItem>,
@@ -1013,6 +1000,7 @@ fun MathExample(
         }
     }
 }
+
 @Composable
 fun PoemsPage(
     speak: (String, String) -> Unit,
@@ -1294,6 +1282,7 @@ fun ContentCard(
         }
     }
 }
+
 @Composable
 fun StoriesPage(
     speak: (String, String) -> Unit,
@@ -1397,6 +1386,131 @@ fun EnglishStoriesPage(
 }
 
 @Composable
+fun QuizPage(onBack: () -> Unit) {
+    var answer by remember {
+        mutableStateOf("")
+    }
+
+    var submitted by remember {
+        mutableStateOf(false)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+    ) {
+        PageHeader(
+            "🧠 ছোট্ট কুইজ",
+            "সঠিক উত্তর দিয়ে তারকা জিতে নাও!",
+            Color(0xFFE2C6FF),
+            onBack
+        )
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 20.dp)
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                shape = RoundedCornerShape(25.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFFE2C6FF)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp)
+                ) {
+                    Text("🌟 প্রশ্ন ১", fontSize = 17.sp)
+
+                    Text(
+                        "আম কোন অক্ষর দিয়ে শুরু?",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Brown
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    listOf("অ", "আ", "ই").forEach { option ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 5.dp)
+                                .clickable {
+                                    answer = option
+                                    submitted = false
+                                },
+                            shape = RoundedCornerShape(17.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor =
+                                    if (answer == option)
+                                        Color(0xFFFFDFA8)
+                                    else
+                                        Color.White
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(9.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = answer == option,
+                                    onClick = {
+                                        answer = option
+                                        submitted = false
+                                    }
+                                )
+
+                                Text(
+                                    option,
+                                    fontSize = 24.sp
+                                )
+                            }
+                        }
+                    }
+
+                    Button(
+                        onClick = {
+                            submitted = true
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Text("উত্তর দেখো ⭐")
+                    }
+
+                    if (submitted) {
+                        Text(
+                            if (answer == "আ")
+                                "🎉 বাহ! সঠিক উত্তর!"
+                            else
+                                "আবার চেষ্টা করো! ❤️",
+                            fontSize = 21.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Brown
+                        )
+                    }
+
+                    Spacer(Modifier.height(30.dp))
+
+                    Text(
+                        "🌈 আরও নতুন কুইজ আসছে!",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Brown
+                    )
+
+                    Spacer(Modifier.height(30.dp))
+                }
+            }
+        }
+    }
+}
 fun QuizPage(onBack: () -> Unit) {
     var answer by remember {
         mutableStateOf("")
