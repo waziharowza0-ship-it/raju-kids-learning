@@ -25,6 +25,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import java.util.Locale
+import android.graphics.Movie
+import android.os.SystemClock
+import android.view.View
+import androidx.compose.ui.viewinterop.AndroidView
 
 private val Cream = Color(0xFFFFF8E8)
 private val Brown = Color(0xFF5D4037)
@@ -408,45 +412,18 @@ fun KidsLearningHome(
                                 }
                         }
 
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(175.dp)
-                                .padding(top = 7.dp)
-                        ) {
-                            Image(
-                                painter = painterResource(R.drawable.child_one),
-                                contentDescription = "প্রথম শিশু",
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .fillMaxWidth(0.34f)
-                                    .align(Alignment.CenterStart)
-                                    .offset(y = childOneY.dp),
-                                contentScale = ContentScale.Fit
-                            )
-
-                            Image(
-                                painter = painterResource(R.drawable.child_two),
-                                contentDescription = "দ্বিতীয় শিশু",
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .fillMaxWidth(0.34f)
-                                    .align(Alignment.Center)
-                                    .offset(y = childTwoY.dp),
-                                contentScale = ContentScale.Fit
-                            )
-
-                            Image(
-                                painter = painterResource(R.drawable.children_three),
-                                contentDescription = "তৃতীয় শিশু",
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .fillMaxWidth(0.34f)
-                                    .align(Alignment.CenterEnd)
-                                    .offset(y = childThreeY.dp),
-                                contentScale = ContentScale.Fit
-                            )
-                        }
+                        AndroidView(
+    factory = { context ->
+        GifMovieView(
+            context,
+            R.raw.raju_kids_home_animation
+        )
+    },
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(280.dp)
+        .padding(top = 7.dp)
+)
 
                         Text(
                             "🎉 চলো সবাই মিলে শিখি ও খেলি!",
@@ -1509,5 +1486,54 @@ fun QuizPage(onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+class GifMovieView(
+    context: android.content.Context,
+    resourceId: Int
+) : View(context) {
+
+    private val movie: Movie? = try {
+        Movie.decodeStream(
+            resources.openRawResource(resourceId)
+        )
+    } catch (e: Exception) {
+        null
+    }
+
+    private val startTime = SystemClock.uptimeMillis()
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        super.onDraw(canvas)
+
+        val gif = movie ?: return
+
+        val duration = gif.duration().coerceAtLeast(1)
+        val elapsed = (
+            (SystemClock.uptimeMillis() - startTime) % duration
+        ).toInt()
+
+        gif.setTime(elapsed)
+
+        val gifWidth = gif.width().toFloat()
+        val gifHeight = gif.height().toFloat()
+
+        if (gifWidth > 0 && gifHeight > 0) {
+            val scale = minOf(
+                width / gifWidth,
+                height / gifHeight
+            )
+
+            val left = (width - gifWidth * scale) / 2f
+            val top = (height - gifHeight * scale) / 2f
+
+            canvas.save()
+            canvas.translate(left, top)
+            canvas.scale(scale, scale)
+            gif.draw(canvas, 0f, 0f)
+            canvas.restore()
+        }
+
+        postInvalidateOnAnimation()
     }
 }
