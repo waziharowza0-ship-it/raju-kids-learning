@@ -186,19 +186,14 @@ fun SplashScreen(onFinished: () -> Unit) {
     }
 }
 
+
 @Composable
 fun KidsLearningHome(
     speak: (String, String) -> Unit
 ) {
     val context = LocalContext.current
-
-    var selected by remember {
-        mutableStateOf("Home")
-    }
-
-    var animalPlayer by remember {
-        mutableStateOf<MediaPlayer?>(null)
-    }
+    var selected by remember { mutableStateOf("Home") }
+    var animalPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
 
     val lessons = listOf(
         Lesson("অ", "বাংলা বর্ণমালা", "স্বরবর্ণ ও ব্যঞ্জনবর্ণ", Color(0xFFFFD6A5)),
@@ -214,8 +209,8 @@ fun KidsLearningHome(
     fun playAnimal(soundId: Int) {
         animalPlayer?.release()
         animalPlayer = MediaPlayer.create(context, soundId)
-        animalPlayer?.setOnCompletionListener { player ->
-            player.release()
+        animalPlayer?.setOnCompletionListener {
+            it.release()
             animalPlayer = null
         }
         animalPlayer?.start()
@@ -228,7 +223,6 @@ fun KidsLearningHome(
         }
     }
 
-    // হোম পেজে ব্যাকগ্রাউন্ড টিউন নিজে থেকে বাজবে
     DisposableEffect(selected) {
         var musicPlayer: MediaPlayer? = null
 
@@ -243,15 +237,16 @@ fun KidsLearningHome(
         }
 
         onDispose {
-            musicPlayer?.stop()
-            musicPlayer?.release()
+            musicPlayer?.let {
+                if (it.isPlaying) it.stop()
+                it.release()
+            }
         }
     }
 
-    // প্রাণীদের ডাক পর্যায়ক্রমে বাজবে
     LaunchedEffect(selected) {
         if (selected == "Home") {
-            val animalSounds = listOf(
+            val sounds = listOf(
                 R.raw.bird,
                 R.raw.cat,
                 R.raw.elephant,
@@ -262,10 +257,9 @@ fun KidsLearningHome(
 
             while (true) {
                 delay(12000)
-
                 if (selected == "Home") {
-                    playAnimal(animalSounds[index])
-                    index = (index + 1) % animalSounds.size
+                    playAnimal(sounds[index])
+                    index = (index + 1) % sounds.size
                 }
             }
         } else {
@@ -274,36 +268,24 @@ fun KidsLearningHome(
         }
     }
 
-    val transition = rememberInfiniteTransition(label = "home_anim")
+    val transition = rememberInfiniteTransition(label = "children")
 
-    val bobOne by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = -9f,
-        animationSpec = infiniteRepeatable(
-            tween(900),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "child_one"
+    val childOneY by transition.animateFloat(
+        0f, -10f,
+        infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "child1"
     )
 
-    val bobTwo by transition.animateFloat(
-        initialValue = -7f,
-        targetValue = 5f,
-        animationSpec = infiniteRepeatable(
-            tween(1100),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "child_two"
+    val childTwoY by transition.animateFloat(
+        -8f, 5f,
+        infiniteRepeatable(tween(1100), RepeatMode.Reverse),
+        label = "child2"
     )
 
-    val bobThree by transition.animateFloat(
-        initialValue = 4f,
-        targetValue = -8f,
-        animationSpec = infiniteRepeatable(
-            tween(1000),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "child_three"
+    val childThreeY by transition.animateFloat(
+        5f, -9f,
+        infiniteRepeatable(tween(1000), RepeatMode.Reverse),
+        label = "child3"
     )
 
     Surface(
@@ -317,41 +299,43 @@ fun KidsLearningHome(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp),
+                        .height(52.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             "RAJU Kids Learning",
-                            fontSize = 19.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Brown
                         )
                         Text(
                             "চলো মজা করে শিখি! 🌈",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = Brown
                         )
                     }
 
                     Text(
                         "হ্যালো ছোট্ট বন্ধু! ❤️",
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Brown
                     )
                 }
 
+                // মূল খেলার মাঠ
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 6.dp),
-                    shape = RoundedCornerShape(24.dp),
+                        .padding(vertical = 7.dp),
+                    shape = RoundedCornerShape(25.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFFFFE6B8)
+                        containerColor = Color(0xFFBDEBFF)
                     )
                 ) {
                     Column(
@@ -361,17 +345,58 @@ fun KidsLearningHome(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "🎉 শেখার বাগানে তোমাদের স্বাগতম! 🎉",
+                            "🌈 বর্ণ ও সংখ্যার মজার খেলার মাঠ",
                             fontSize = 17.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Brown,
                             textAlign = TextAlign.Center
                         )
 
+                        // আকাশে ভাসমান অক্ষর
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(155.dp),
+                                .padding(top = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            listOf("অ", "আ", "ই", "১", "২", "৩").forEachIndexed { i, item ->
+                                AnimatedPlayEmoji(
+                                    emoji = item,
+                                    color = listOf(
+                                        Pink, Orange, Purple,
+                                        Green, Blue, Pink
+                                    )[i],
+                                    onClick = {
+                                        speak(item, "bn")
+                                    }
+                                )
+                            }
+                        }
+
+                        // ইংরেজি অক্ষর
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 5.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            listOf("A", "B", "C", "D", "E", "F").forEach { item ->
+                                AnimatedPlayEmoji(
+                                    emoji = item,
+                                    color = Color(0xFF8E63CE),
+                                    onClick = {
+                                        speak(item, "en")
+                                    }
+                                )
+                            }
+                        }
+
+                        // তোমার দেওয়া আসল তিনটি ছবি
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(165.dp)
+                                .padding(top = 8.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -381,7 +406,7 @@ fun KidsLearningHome(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
-                                    .offset(y = bobOne.dp),
+                                    .offset(y = childOneY.dp),
                                 contentScale = ContentScale.Fit
                             )
 
@@ -391,7 +416,7 @@ fun KidsLearningHome(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
-                                    .offset(y = bobTwo.dp),
+                                    .offset(y = childTwoY.dp),
                                 contentScale = ContentScale.Fit
                             )
 
@@ -401,124 +426,254 @@ fun KidsLearningHome(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
-                                    .offset(y = bobThree.dp),
+                                    .offset(y = childThreeY.dp),
                                 contentScale = ContentScale.Fit
                             )
                         }
 
                         Text(
-                            "চলো অক্ষর, সংখ্যা আর প্রাণীদের সাথে খেলি!",
+                            "চলো অক্ষর আর সংখ্যা নিয়ে খেলি! 🎉",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Brown,
-                            textAlign = TextAlign.Center
+                            color = Brown
                         )
                     }
                 }
 
-                Text(
-                    "🌈 অক্ষর ও সংখ্যার খেলা",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Brown,
-                    modifier = Modifier.padding(vertical = 7.dp)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                // প্রাণীদের খেলার জায়গা
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFFD8F4CB)
+                    )
                 ) {
-                    listOf("অ", "আ", "ই", "ঈ", "উ", "ঊ").forEachIndexed { i, letter ->
-                        Text(
-                            letter,
-                            modifier = Modifier
-                                .background(
-                                    listOf(
-                                        Pink, Blue, Green,
-                                        Orange, Purple, Color(0xFFFFD6A5)
-                                    )[i],
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable {
-                                    speak(letter, "bn")
-                                }
-                                .padding(horizontal = 9.dp, vertical = 8.dp),
-                            fontSize = 21.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(7.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    listOf("১", "২", "৩", "৪", "৫", "৬").forEach { number ->
-                        Text(
-                            number,
-                            modifier = Modifier
-                                .background(
-                                    Color(0xFF75BFEA),
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable {
-                                    speak(number, "bn")
-                                }
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
-                            fontSize = 21.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(7.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    listOf("A", "B", "C", "D", "E", "F").forEach { letter ->
-                        Text(
-                            letter,
-                            modifier = Modifier
-                                .background(
-                                    Color(0xFF9B7ADB),
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable {
-                                    speak(letter, "en")
-                                }
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
-                        )
-                    }
-                }
-
-                Text(
-                    "🐾 প্রাণীদের সাথে পরিচয়",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Brown,
-                    modifier = Modifier.padding(top = 13.dp, bottom = 7.dp)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    AnimalSoundCard(
-                        "🐦", "পাখি", Blue,
-                        Modifier.weight(1f)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        playAnimal(R.raw.bird)
+                        Text(
+                            "🐾 বন্ধু প্রাণীদের সাথে খেলি",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Brown
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            AnimatedPlayEmoji("🐦", Blue) {
+                                playAnimal(R.raw.bird)
+                            }
+                            AnimatedPlayEmoji("🐱", Pink) {
+                                playAnimal(R.raw.cat)
+                            }
+                            AnimatedPlayEmoji("🐘", Green) {
+                                playAnimal(R.raw.elephant)
+                            }
+                            AnimatedPlayEmoji("🦁", Orange) {
+                                playAnimal(R.raw.lion)
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 7.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            AnimatedPlayEmoji("🐰", Pink) {
+                                speak("খরগোশ", "bn")
+                            }
+                            AnimatedPlayEmoji("🦋", Purple) {
+                                speak("প্রজাপতি", "bn")
+                            }
+                            AnimatedPlayEmoji("🐵", Orange) {
+                                speak("বানর", "bn")
+                            }
+                            AnimatedPlayEmoji("🐢", Green) {
+                                speak("কচ্ছপ", "bn")
+                            }
+                        }
+
+                        Text(
+                            "প্রাণীদের ছবিতে টাচ করলে তাদের ডাক শুনতে পাবে 🔊",
+                            fontSize = 11.sp,
+                            color = Brown,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    "📚 কী শিখতে চাও?",
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Brown,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+
+                lessons.chunked(2).forEach { rowLessons ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowLessons.forEach { lesson ->
+                            Card(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(92.dp)
+                                    .clickable {
+                                        animalPlayer?.release()
+                                        animalPlayer = null
+                                        selected = lesson.title
+                                    },
+                                shape = RoundedCornerShape(18.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = lesson.color
+                                ),
+                                elevation = CardDefaults.cardElevation(3.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(5.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Text(lesson.emoji, fontSize = 25.sp)
+                                    Text(
+                                        lesson.title,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        textAlign = TextAlign.Center,
+                                        color = Brown
+                                    )
+                                    Text(
+                                        lesson.subtitle,
+                                        fontSize = 9.sp,
+                                        textAlign = TextAlign.Center,
+                                        color = Brown
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text(
+                    "Feel the Music… See the Magic… 🌈",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 14.dp),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Purple,
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else {
+            when (selected) {
+                "বাংলা বর্ণমালা" ->
+                    BengaliAlphabetPage(speak) {
+                        selected = "Home"
                     }
 
+                "English Alphabet" ->
+                    AlphabetPage(englishLetters(), speak) {
+                        selected = "Home"
+                    }
+
+                "অংক" ->
+                    MathPage(speak) {
+                        selected = "Home"
+                    }
+
+                "বাংলা ছড়া" ->
+                    PoemsPage(speak) {
+                        selected = "Home"
+                    }
+
+                "English Rhymes" ->
+                    EnglishRhymesPage(speak) {
+                        selected = "Home"
+                    }
+
+                "বাংলা গল্প" ->
+                    StoriesPage(speak) {
+                        selected = "Home"
+                    }
+
+                "English Stories" ->
+                    EnglishStoriesPage(speak) {
+                        selected = "Home"
+                    }
+
+                "কুইজ" ->
+                    QuizPage {
+                        selected = "Home"
+                    }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnimatedPlayEmoji(
+    emoji: String,
+    color: Color,
+    onClick: () -> Unit
+) {
+    val animation = rememberInfiniteTransition(label = "play_item")
+
+    val movement by animation.animateFloat(
+        initialValue = -5f,
+        targetValue = 5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(650, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "movement"
+    )
+
+    val scale by animation.animateFloat(
+        initialValue = 0.90f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(800),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "scale"
+    )
+
+    Box(
+        modifier = Modifier
+            .offset(y = movement.dp)
+            .scale(scale)
+            .size(39.dp)
+            .background(color, RoundedCornerShape(13.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            emoji,
+            fontSize = 21.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White
+        )
+    }
+}
+                
                     AnimalSoundCard(
                         "🐱", "বিড়াল", Pink,
                         Modifier.weight(1f)
