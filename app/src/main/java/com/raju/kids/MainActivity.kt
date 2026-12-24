@@ -87,22 +87,23 @@ fun KidsLearningApp() {
             tts.shutdown()
         }
     }
+ 
+val speak: (String, String) -> Unit = { text, language ->
+    if (text.isBlank()) {
+        tts.stop()
+    } else if (ttsReady) {
+        tts.language =
+            if (language == "bn") Locale("bn", "BD")
+            else Locale.US
 
-    val speak: (String, String) -> Unit = { text, language ->
-        if (ttsReady) {
-            tts.language =
-                if (language == "bn") Locale("bn", "BD")
-                else Locale.US
-
-            tts.speak(
-                text,
-                TextToSpeech.QUEUE_FLUSH,
-                null,
-                "raju_speech"
-            )
-        }
+        tts.speak(
+            text,
+            TextToSpeech.QUEUE_FLUSH,
+            null,
+            "raju_speech"
+        )
     }
-
+}
     MaterialTheme {
         if (showSplash) {
             SplashScreen {
@@ -660,59 +661,26 @@ fun PoemsPage(
     onBack: () -> Unit
 ) {
     val poems = listOf(
-        Poem(
-            "ছোট্ট পাখি",
-            "🐦🌳",
-            "ছোট্ট পাখি ডাকে,\nসকাল হলো ঝাঁকে ঝাঁকে।\nডানা মেলে উড়ে যায়,\nনীল আকাশে গান শোনায়।"
-        ),
-        Poem(
-            "আম গাছ",
-            "🥭🌳",
-            "আম গাছে আম ধরে,\nপাখি আসে ঝাঁকে ঝাঁকে।\nমিষ্টি আমের ঘ্রাণ,\nখুশিতে ভরে প্রাণ।"
-        ),
-        Poem(
-            "বৃষ্টি পড়ে",
-            "🌧️☔",
-            "বৃষ্টি পড়ে টাপুর টুপুর,\nনাচে ব্যাঙের ছোট্ট নুপুর।\nকাগজ নৌকা ভাসাই জলে,\nহাসি খুশি সবার দলে।"
-        ),
-        Poem(
-            "রঙিন প্রজাপতি",
-            "🦋🌸",
-            "রঙিন ডানা মেলে,\nপ্রজাপতি ফুলে খেলে।\nফুলের বনে যায়,\nসুন্দর ছবি আঁকায়।"
-        ),
-        Poem(
-            "চাঁদ মামা",
-            "🌙⭐",
-            "আকাশ ভরা তারা,\nচাঁদটি কত সারা।\nমিষ্টি আলো দেয়,\nঘুমের দেশে নেয়।"
-        )
+        Poem("ছোট্ট পাখি", "🐦🌳",
+            "ছোট্ট পাখি ডাকে,\nসকাল হলো ঝাঁকে ঝাঁকে।\nডানা মেলে উড়ে যায়,\nনীল আকাশে গান শোনায়।"),
+        Poem("আম গাছ", "🥭🌳",
+            "আম গাছে আম ধরে,\nপাখি আসে ঝাঁকে ঝাঁকে।\nমিষ্টি আমের ঘ্রাণ,\nখুশিতে ভরে প্রাণ।"),
+        Poem("বৃষ্টি পড়ে", "🌧️☔",
+            "বৃষ্টি পড়ে টাপুর টুপুর,\nনাচে ব্যাঙের ছোট্ট নুপুর।\nকাগজ নৌকা ভাসাই জলে,\nহাসি খুশি সবার দলে।"),
+        Poem("রঙিন প্রজাপতি", "🦋🌸",
+            "রঙিন ডানা মেলে,\nপ্রজাপতি ফুলে খেলে।\nফুলের বনে যায়,\nসুন্দর ছবি আঁকায়।"),
+        Poem("চাঁদ মামা", "🌙⭐",
+            "আকাশ ভরা তারা,\nচাঁদটি কত সারা।\nমিষ্টি আলো দেয়,\nঘুমের দেশে নেয়।")
     )
 
-    Column(Modifier.fillMaxSize()) {
-        PageHeader(
-            "🎵 বাংলা ছড়া ও কবিতা",
-            "ছড়া পড়ো, শোনো আর আনন্দ করো!",
-            Color(0xFFCDEAC0),
-            onBack
-        )
-
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-        ) {
-            poems.forEach { poem ->
-                ContentCard(
-                    poem.picture,
-                    poem.title,
-                    poem.lines,
-                    Color(0xFFCDEAC0),
-                    "🔊 ছড়া শোনো"
-                ) {
-                    speak(poem.lines, "bn")
-                }
-            }
-        }
-    }
+    PoemLibraryPage(
+        title = "🎵 বাংলা কবিতা ও ছড়া",
+        subtitle = "পছন্দের কবিতার নাম টাচ করো",
+        poems = poems,
+        language = "bn",
+        speak = speak,
+        onBack = onBack
+    )
 }
 
 @Composable
@@ -721,51 +689,172 @@ fun EnglishRhymesPage(
     onBack: () -> Unit
 ) {
     val rhymes = listOf(
-        Poem(
-            "Twinkle Little Star",
-            "⭐🌙",
-            "Twinkle, twinkle, little star,\nHow I wonder what you are!\nUp above the world so high,\nLike a diamond in the sky."
-        ),
-        Poem(
-            "Little Bird",
-            "🐦🌳",
-            "Little bird up in the tree,\nSing a happy song for me.\nFlap your wings and fly so high,\nWave hello up in the sky."
-        ),
-        Poem(
-            "Rainy Day",
-            "🌧️☔",
-            "Rain is falling, drip drop down,\nPuddles shining all around.\nSplash your feet and laugh with me,\nHappy as a child can be."
-        )
+        Poem("Twinkle Little Star", "⭐🌙",
+            "Twinkle, twinkle, little star,\nHow I wonder what you are!\nUp above the world so high,\nLike a diamond in the sky."),
+        Poem("Little Bird", "🐦🌳",
+            "Little bird up in the tree,\nSing a happy song for me.\nFlap your wings and fly so high,\nWave hello up in the sky."),
+        Poem("Rainy Day", "🌧️☔",
+            "Rain is falling, drip drop down,\nPuddles shining all around.\nSplash your feet and laugh with me,\nHappy as a child can be.")
     )
 
-    Column(Modifier.fillMaxSize()) {
-        PageHeader(
-            "🎶 English Rhymes",
-            "Read, sing and enjoy!",
-            Color(0xFFD0F4DE),
-            onBack
-        )
+    PoemLibraryPage(
+        title = "🎶 English Rhymes",
+        subtitle = "Tap a rhyme name to listen",
+        poems = rhymes,
+        language = "en",
+        speak = speak,
+        onBack = onBack
+    )
+}
+@Composable
+fun PoemLibraryPage(
+    title: String,
+    subtitle: String,
+    poems: List<Poem>,
+    language: String,
+    speak: (String, String) -> Unit,
+    onBack: () -> Unit
+) {
+    var selectedPoem by remember {
+        mutableStateOf<Poem?>(null)
+    }
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
+    val current = selectedPoem
+
+    LaunchedEffect(current?.title) {
+        if (current != null) {
+            delay(800)
+            speak(current.lines, language)
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        PageHeader(
+            if (current == null) title else current.title,
+            if (current == null) subtitle else "শোনো এবং আনন্দ করে শেখো",
+            Color(0xFFCDEAC0)
         ) {
-            rhymes.forEach { rhyme ->
-                ContentCard(
-                    rhyme.picture,
-                    rhyme.title,
-                    rhyme.lines,
-                    Color(0xFFD0F4DE),
-                    "🔊 Listen"
+            if (current != null) {
+                speak("", language)
+                selectedPoem = null
+            } else {
+                speak("", language)
+                onBack()
+            }
+        }
+
+        if (current == null) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                poems.forEach { poem ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp)
+                            .clickable {
+                                speak("", language)
+                                selectedPoem = poem
+                            },
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color(0xFFFFE8B6)
+                        ),
+                        elevation = CardDefaults.cardElevation(3.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(18.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                poem.picture,
+                                fontSize =  thirtySp()
+                            )
+
+                            Spacer(Modifier.width(16.dp))
+
+                            Text(
+                                poem.title,
+                                modifier = Modifier.weight(1f),
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Brown
+                            )
+
+                            Text("▶️", fontSize = 25.sp)
+                        }
+                    }
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(current.picture, fontSize = 65.sp)
+
+                Text(
+                    current.title,
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Brown
+                )
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 15.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFFFFE8B6)
+                    )
                 ) {
-                    speak(rhyme.lines, "en")
+                    Text(
+                        current.lines,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(25.dp),
+                        fontSize = 23.sp,
+                        lineHeight = 38.sp,
+                        textAlign = TextAlign.Center,
+                        color = Brown
+                    )
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            speak("", language)
+                        }
+                    ) {
+                        Text("⏹ থামাও")
+                    }
+
+                    Button(
+                        onClick = {
+                            speak(current.lines, language)
+                        }
+                    ) {
+                        Text("🔊 আবার শোনো")
+                    }
                 }
             }
         }
     }
 }
-
 @Composable
 fun ContentCard(
     picture: String,
