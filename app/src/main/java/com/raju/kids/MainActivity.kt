@@ -673,13 +673,6 @@ private fun AnimatedPlayEmoji(
         )
     }
 }
-                
-                    AnimalSoundCard(
-                        "🐱", "বিড়াল", Pink,
-                        Modifier.weight(1f)
-                    ) {
-                        playAnimal(R.raw.cat)
-                    }
 
                     AnimalSoundCard(
                         "🐘", "হাতি", Green,
@@ -687,7 +680,6 @@ private fun AnimatedPlayEmoji(
                     ) {
                         playAnimal(R.raw.elephant)
                     }
-
                     AnimalSoundCard(
                         "🦁", "সিংহ", Orange,
                         Modifier.weight(1f)
