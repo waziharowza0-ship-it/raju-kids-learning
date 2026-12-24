@@ -775,7 +775,7 @@ fun PoemLibraryPage(
                         ) {
                             Text(
                                 poem.picture,
-                                fontSize =  thirtySp()
+                                fontSize = 30.sp
                             )
 
                             Spacer(Modifier.width(16.dp))
