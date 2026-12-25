@@ -412,7 +412,7 @@ fun KidsLearningHome(
                                 }
                         }
 
-                        AndroidView(
+           AndroidView(
     factory = { context ->
         GifMovieView(
             context,
@@ -421,9 +421,9 @@ fun KidsLearningHome(
     },
     modifier = Modifier
         .fillMaxWidth()
-        .height(280.dp)
+        .aspectRatio(512f / 341f)
         .padding(top = 7.dp)
-)
+)             
 
                         Text(
                             "🎉 চলো সবাই মিলে শিখি ও খেলি!",
