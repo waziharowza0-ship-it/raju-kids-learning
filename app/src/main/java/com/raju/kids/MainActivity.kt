@@ -412,7 +412,7 @@ fun KidsLearningHome(
                                 }
                         }
 
-           AndroidView(
+             AndroidView(
     factory = { context ->
         GifMovieView(
             context,
@@ -421,9 +421,9 @@ fun KidsLearningHome(
     },
     modifier = Modifier
         .fillMaxWidth()
-        .aspectRatio(512f / 341f)
+        .height(240.dp)
         .padding(top = 7.dp)
-)             
+)
 
                         Text(
                             "🎉 চলো সবাই মিলে শিখি ও খেলি!",
@@ -1503,6 +1503,11 @@ class GifMovieView(
 
     private val startTime = SystemClock.uptimeMillis()
 
+    init {
+        setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+        setBackgroundColor(android.graphics.Color.TRANSPARENT)
+    }
+
     override fun onDraw(canvas: android.graphics.Canvas) {
         super.onDraw(canvas)
 
@@ -1518,10 +1523,15 @@ class GifMovieView(
         val gifWidth = gif.width().toFloat()
         val gifHeight = gif.height().toFloat()
 
-        if (gifWidth > 0 && gifHeight > 0) {
+        if (gifWidth > 0f && gifHeight > 0f) {
+            val margin = 20f
+
+            val availableWidth = (width - margin * 2).coerceAtLeast(1f)
+            val availableHeight = (height - margin * 2).coerceAtLeast(1f)
+
             val scale = minOf(
-                width / gifWidth,
-                height / gifHeight
+                availableWidth / gifWidth,
+                availableHeight / gifHeight
             )
 
             val left = (width - gifWidth * scale) / 2f
