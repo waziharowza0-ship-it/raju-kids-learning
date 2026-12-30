@@ -68,14 +68,17 @@ fun PicturePage(
     overlay: (@Composable (Dp, Dp) -> Unit)? = null
 ) {
     val activity = LocalContext.current as? Activity
-    DisposableEffect(Unit) {
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
-    }
     BackHandler(onBack = onHome)
     var shown by remember(images) { mutableStateOf(0) }
     val painter = painterResource(images[shown])
     val ratio = painter.intrinsicSize.width / painter.intrinsicSize.height
+    val tall = ratio < 1f
+    DisposableEffect(tall) {
+        activity?.requestedOrientation =
+            if (tall) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+    }
 
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         BoxWithConstraints(Modifier.aspectRatio(ratio)) {
@@ -87,12 +90,22 @@ fun PicturePage(
             fun zone(l: Float, t: Float, r: Float, b: Float, tap: () -> Unit) {
                 Box(Modifier.offset(w * l, h * t).size(w * (r - l), h * (b - t)).clickable { tap() })
             }
-            zone(0.02f, 0.02f, 0.10f, 0.16f, onHome)
-            zone(0.01f, 0.86f, 0.24f, 0.99f, onPrevious)
-            zone(0.77f, 0.86f, 0.99f, 0.99f, onNext)
-            zone(0.41f, 0.85f, 0.50f, 0.99f) { shown = (shown + 1) % images.size; say() }
-            zone(0.52f, 0.85f, 0.61f, 0.99f, say)
-            zone(0.89f, 0.26f, 0.995f, 0.86f, say)
+            val next = { shown = (shown + 1) % images.size; say() }
+            if (tall) {
+                zone(0.82f, 0.02f, 0.98f, 0.11f, onHome)
+                zone(0.02f, 0.90f, 0.20f, 0.99f, onPrevious)
+                zone(0.81f, 0.90f, 0.99f, 0.99f, onNext)
+                zone(0.33f, 0.90f, 0.49f, 0.99f, next)
+                zone(0.51f, 0.90f, 0.67f, 0.99f, say)
+                zone(0.81f, 0.56f, 0.99f, 0.88f, say)
+            } else {
+                zone(0.02f, 0.02f, 0.10f, 0.16f, onHome)
+                zone(0.01f, 0.86f, 0.24f, 0.99f, onPrevious)
+                zone(0.77f, 0.86f, 0.99f, 0.99f, onNext)
+                zone(0.41f, 0.85f, 0.50f, 0.99f) { shown = (shown + 1) % images.size; say() }
+                zone(0.52f, 0.85f, 0.61f, 0.99f, say)
+                zone(0.89f, 0.26f, 0.995f, 0.86f, say)
+            }
         }
     }
 }
