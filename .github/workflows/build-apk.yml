@@ -24,6 +24,51 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Rename letter pictures
+        working-directory: app/src/main/res/drawable-nodpi
+        run: |
+          mv 1798637941609.jpg page_ben_37.jpg
+          mv 1798637946750.jpg page_ben_36.jpg
+          mv 1798637950883.jpg page_ben_35.jpg
+          mv 1798637956507.jpg page_ben_34.jpg
+          mv 1798637961461.jpg page_ben_33.jpg
+          mv 1798637965305.jpg page_ben_32.jpg
+          mv 1798637970919.jpg page_ben_31.jpg
+          mv 1798637974979.jpg page_ben_30.jpg
+          mv 1798637978983.jpg page_ben_29.jpg
+          mv 1798637982131.jpg page_ben_28.jpg
+          mv 1798637987984.jpg page_ben_27_2.jpg
+          mv 1798637991139.jpg page_ben_26.jpg
+          mv 1798637998336.jpg page_ben_30_2.jpg
+          mv 1798638003607.jpg page_ben_29_2.jpg
+          mv 1798638009603.jpg page_ben_28_2.jpg
+          mv 1798638022564.jpg page_ben_26_2.jpg
+          mv 1798638023722.jpg page_ben_25.jpg
+          mv 1798638030134.jpg page_ben_24.jpg
+          mv 1798638033920.jpg page_ben_23.jpg
+          mv 1798638037193.jpg page_ben_22.jpg
+          mv 1798638040876.jpg page_ben_21.jpg
+          mv 1798638045270.jpg page_ben_20.jpg
+          mv 1798638048669.jpg page_ben_19.jpg
+          mv 1798638053540.jpg page_ben_18.jpg
+          mv 1798638068748.jpg page_ben_17.jpg
+          mv 1798638072619.jpg page_ben_16.jpg
+          mv 1798638077009.jpg page_ben_15.jpg
+          mv 1798638081107.jpg page_ben_14.jpg
+          mv 1798638084957.jpg page_ben_13.jpg
+          mv 1798638088103.jpg page_ben_12.jpg
+          mv 1798638092180.jpg page_ben_11.jpg
+          mv 1798638096261.jpg page_ben_10.jpg
+          mv 1798638101204.jpg page_ben_09.jpg
+          mv 1798638107661.jpg page_ben_08.jpg
+          mv 1798638113277.jpg page_ben_07.jpg
+          mv 1798638118568.jpg page_ben_06.jpg
+          mv 1798638123440.jpg page_ben_05.jpg
+          mv 1798638128296.jpg page_ben_04.jpg
+          mv 1798638136224.jpg page_ben_03.jpg
+          mv 1798638140686.jpg page_ben_02.jpg
+          mv 1798638147927.jpg page_ben_01.jpg
+
       - name: Build Debug APK
         run: gradle assembleDebug
 
