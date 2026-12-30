@@ -200,6 +200,7 @@ fun KidsLearningHome(
     val lessons = listOf(
         Lesson("অ", "বাংলা বর্ণমালা", "স্বরবর্ণ ও ব্যঞ্জনবর্ণ", Color(0xFFFFD6A5)),
         Lesson("🅰️", "English Alphabet", "Learn A to Z", Color(0xFFBDE0FE)),
+        Lesson("✏️", "লেখা শিখি", "হাতের লেখা অনুশীলন", Color(0xFFCDEAC0)),
         Lesson("🔢", "অংক", "সংখ্যা ও যোগ-বিয়োগ", Color(0xFFFFE082)),
         Lesson("🎵", "বাংলা ছড়া", "মজার ছড়া ও কবিতা", Color(0xFFCDEAC0)),
         Lesson("🎶", "English Rhymes", "Fun nursery rhymes", Color(0xFFD0F4DE)),
@@ -347,39 +348,9 @@ fun KidsLearningHome(
                             color = Brown
                         )
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            listOf("অ", "আ", "ই", "ঈ", "উ", "ঊ")
-                                .forEachIndexed { i, item ->
-                                    AnimatedPlayEmoji(
-                                        item,
-                                        listOf(Pink, Orange, Purple, Green, Blue, Pink)[i]
-                                    ) {
-                                        speak(item, "bn")
-                                    }
-                                }
-                        }
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            listOf("ক", "খ", "গ", "ঘ", "ঙ")
-                                .forEachIndexed { i, item ->
-                                    AnimatedPlayEmoji(
-                                        item,
-                                        listOf(Purple, Green, Orange, Pink, Blue)[i]
-                                    ) {
-                                        speak(item, "bn")
-                                    }
-                                }
-                        }
+
+
 
                         Row(
                             modifier = Modifier
@@ -398,19 +369,7 @@ fun KidsLearningHome(
                                 }
                         }
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            listOf("A", "B", "C", "D", "E", "F")
-                                .forEach { item ->
-                                    AnimatedPlayEmoji(item, Purple) {
-                                        speak(item, "en")
-                                    }
-                                }
-                        }
+
 
              AndroidView(
     factory = { context ->
@@ -585,6 +544,9 @@ fun KidsLearningHome(
                     AlphabetPage(englishLetters(), speak) {
                         selected = "Home"
                     }
+
+                "লেখা শিখি" ->
+                    WritePage { selected = "Home" }
 
                 "অংক" ->
                     MathPage(speak) {
