@@ -21,14 +21,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private data class BanglaLesson(
+data class BanglaLesson(
     val letter: String,
     val word: String,
     val picture: String,
     val rhyme: String
 )
 
-private val vowelLessons = listOf(
+val vowelLessons = listOf(
     BanglaLesson("অ", "অজগর", "🐍", "অজগরটি ওই আসছে তেড়ে।"),
     BanglaLesson("আ", "আম", "🥭", "আমটি আমি খাবো পেড়ে।"),
     BanglaLesson("ই", "ইঁদুর", "🐭", "ইঁদুর ছোটে গর্তের ভিতর।"),
@@ -42,7 +42,7 @@ private val vowelLessons = listOf(
     BanglaLesson("ঔ", "ঔষধ", "💊", "অসুখ হলে খেতে হয় ঔষধ।")
 )
 
-private val consonantLessons = listOf(
+val consonantLessons = listOf(
     BanglaLesson("ক", "কলা", "🍌", "পাকা কলা খেতে ভালো লাগে।"),
     BanglaLesson("খ", "খরগোশ", "🐰", "খরগোশ ছোটে ফটাফট।"),
     BanglaLesson("গ", "গরু", "🐄", "গরু আমাদের দেয় দুধ।"),
@@ -234,25 +234,32 @@ private fun BanglaCollectionPage(
 
     if (selectedIndex >= 0) {
         val current = lessons[selectedIndex]
-        LaunchedEffect(current.letter) {
+        val key = (if (lessons === vowelLessons) "sor_" else "ben_") +
+            (selectedIndex + 1).toString().padStart(2, '0')
+        val say = rememberVoice(key) {
             speak("${current.letter}। ${current.letter} তে ${current.word}। ${current.rhyme}", "bn")
         }
-        androidx.compose.foundation.layout.Box {
-        BanglaDetailPage(
-            lesson = lessons[selectedIndex],
-            index = selectedIndex,
-            total = lessons.size,
-            speak = speak,
-            onBack = { selectedIndex = -1 },
-            onPrevious = {
-                if (selectedIndex > 0) selectedIndex--
-            },
-            onNext = {
-                if (selectedIndex < lessons.lastIndex) selectedIndex++
+        LaunchedEffect(key) { say() }
+        val pages = pageImages(key)
+        PicturePage(
+            images = pages.ifEmpty { listOf(R.drawable.template_page) },
+            say = say,
+            onHome = { selectedIndex = -1 },
+            onPrevious = { if (selectedIndex > 0) selectedIndex-- },
+            onNext = { if (selectedIndex < lessons.lastIndex) selectedIndex++ },
+            overlay = if (pages.isNotEmpty()) null else { w, h ->
+                LetterOverlay(
+                    w, h,
+                    title = if (lessons === vowelLessons) "বাংলা স্বরবর্ণ" else "বাংলা ব্যঞ্জনবর্ণ",
+                    letter = current.letter,
+                    word = current.word,
+                    line = "${current.letter} - তে ${current.word}",
+                    sentence = current.rhyme,
+                    picture = banglaImage(current.letter),
+                    emoji = current.emoji
+                )
             }
         )
-            WriteButton(current.letter, Modifier.align(androidx.compose.ui.Alignment.CenterEnd))
-        }
     } else {
         Box(
             modifier = Modifier
@@ -364,21 +371,7 @@ private fun BanglaDetailPage(
         label = "pulse"
     )
 
-    val imageRes = when (lesson.letter) {
-        "অ" -> R.drawable.bn_a_ajogor
-        "আ" -> R.drawable.bn_aa_aam
-        "ই" -> R.drawable.bn_i_idur
-        "ঈ" -> R.drawable.bn_ii_igle
-        "উ" -> R.drawable.bn_u_ut
-        "ঊ" -> R.drawable.bn_uu_usha
-        "ঋ" -> R.drawable.bn_ri_rishi
-        "এ" -> R.drawable.bn_e_ektara
-        "ঐ" -> R.drawable.bn_oi_airabot
-        "ও" -> R.drawable.bn_o_ol
-        "ঔ" -> R.drawable.bn_ou_oshudh
-        "র" -> R.drawable.bn_r_rajhash
-        else -> 0
-    }
+    val imageRes = banglaImage(lesson.letter)
 
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
@@ -527,3 +520,19 @@ private fun BanglaDetailPage(
         }
     }
 }
+
+fun banglaImage(letter: String): Int = when (letter) {
+        "অ" -> R.drawable.bn_a_ajogor
+        "আ" -> R.drawable.bn_aa_aam
+        "ই" -> R.drawable.bn_i_idur
+        "ঈ" -> R.drawable.bn_ii_igle
+        "উ" -> R.drawable.bn_u_ut
+        "ঊ" -> R.drawable.bn_uu_usha
+        "ঋ" -> R.drawable.bn_ri_rishi
+        "এ" -> R.drawable.bn_e_ektara
+        "ঐ" -> R.drawable.bn_oi_airabot
+        "ও" -> R.drawable.bn_o_ol
+        "ঔ" -> R.drawable.bn_ou_oshudh
+        "র" -> R.drawable.bn_r_rajhash
+        else -> 0
+    }
