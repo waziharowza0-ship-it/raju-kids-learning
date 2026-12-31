@@ -27,6 +27,7 @@ jobs:
       - name: Rename letter pictures
         working-directory: app/src/main/res/drawable-nodpi
         run: |
+          rm -f page_ben_01.webp page_ben_02.webp
           mv 1798637941609.jpg page_ben_37.jpg
           mv 1798637946750.jpg page_ben_36.jpg
           mv 1798637950883.jpg page_ben_35.jpg
