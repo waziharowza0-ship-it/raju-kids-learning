@@ -69,6 +69,11 @@ jobs:
           mv 1798638136224.jpg page_ben_03.jpg
           mv 1798638140686.jpg page_ben_02.jpg
           mv 1798638147927.jpg page_ben_01.jpg
+          [ -e 1798634564680.jpg ] && mv 1798634564680.jpg page_ben_37_2.jpg
+          for f in [0-9]*; do
+            if [ -e "$f" ]; then mv "$f" "extra_$f"; fi
+          done
+          true
 
       - name: Build Debug APK
         run: gradle assembleDebug
