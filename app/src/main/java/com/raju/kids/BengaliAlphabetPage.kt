@@ -256,7 +256,7 @@ private fun BanglaCollectionPage(
                     line = "${current.letter} - তে ${current.word}",
                     sentence = current.rhyme,
                     picture = banglaImage(current.letter),
-                    emoji = current.emoji
+                    emoji = current.picture
                 )
             }
         )
