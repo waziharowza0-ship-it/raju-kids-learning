@@ -189,7 +189,7 @@ fun EnglishDetailPage(
     )
 }
 
-/** ছবির ডিজাইনের উপর প্রতিটি অক্ষরের নিজের লেখা ও ছবি (ছবির মাপ 1672x941) */
+/** লম্বা টেমপ্লেটের (756x1344) উপর প্রতিটি অক্ষরের লেখা ও ছবি */
 @Composable
 fun LetterOverlay(
     w: Dp, h: Dp,
@@ -197,43 +197,36 @@ fun LetterOverlay(
     picture: Int, emoji: String
 ) {
     val density = LocalDensity.current
-    val cream = Color(0xFFFFF0BF)
-    val blue = Color(0xFF14258F)
+    fun box(l: Int, t: Int, r: Int, b: Int) = Modifier
+        .offset(w * (l / 756f), h * (t / 1344f))
+        .size(w * ((r - l) / 756f), h * ((b - t) / 1344f))
+    fun font(size: Int) = with(density) { (h * (size / 1344f)).toSp() }
 
     @Composable
-    fun panel(
-        l: Int, t: Int, r: Int, b: Int, text: String, size: Float,
-        textColor: Color = blue, fill: Color = cream
-    ) {
-        val shape = RoundedCornerShape(h * 0.03f)
+    fun board(l: Int, t: Int, r: Int, b: Int, text: String, size: Int) {
+        val shape = RoundedCornerShape(h * 0.01f)
         Box(
-            Modifier.offset(w * (l / 1672f), h * (t / 941f))
-                .size(w * ((r - l) / 1672f), h * ((b - t) / 941f))
-                .background(fill, shape)
-                .border(h * 0.006f, Color(0xFFD99A3D), shape),
+            box(l, t, r, b).background(Color(0xFFA9541F), shape)
+                .border(h * 0.004f, Color(0xFF6E3210), shape),
             contentAlignment = Alignment.Center
         ) {
-            val font = with(density) { (h * (size / 941f)).toSp() }
-            Text(
-                text, fontSize = font, lineHeight = font * 1.2f, color = textColor,
-                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 1
-            )
+            Text(text, fontSize = font(size), color = Color.White,
+                fontWeight = FontWeight.ExtraBold, maxLines = 1)
         }
     }
 
-    panel(395, 12, 1235, 165, title, 72f)
-    panel(1340, 25, 1650, 135, "$letter - $word", 40f)
-    panel(420, 170, 880, 550, letter, 250f, Color(0xFFD71920), Color(0xFFFFFBD6))
-    panel(900, 140, 1482, 660, if (picture == 0) emoji else "", 250f, fill = Color(0xFFF4FFE8))
-    if (picture != 0) {
-        Image(
-            painterResource(picture), word,
-            Modifier.offset(w * (915 / 1672f), h * (155 / 941f))
-                .size(w * (552 / 1672f), h * (490 / 941f)),
-            contentScale = ContentScale.Fit
-        )
+    Box(box(40, 150, 716, 440), contentAlignment = Alignment.Center) {
+        Text(letter, fontSize = font(230), lineHeight = font(280),
+            color = Color(0xFFD71920), fontWeight = FontWeight.Black)
     }
-    panel(370, 555, 965, 672, line, 62f)
-    panel(405, 678, 1290, 808, sentence, 58f)
-    panel(1512, 692, 1648, 742, "মনে রাখুন", 24f, Color.White, Color(0xFF8A1FD1))
+    Box(box(200, 440, 556, 655), contentAlignment = Alignment.Center) {
+        if (picture != 0) {
+            Image(painterResource(picture), word, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+        } else {
+            Text(emoji, fontSize = font(150), lineHeight = font(190))
+        }
+    }
+    board(455, 50, 640, 118, if (title == "English Alphabet") "$letter - ${letter.lowercase()}" else "$letter - কার", 32)
+    board(205, 670, 550, 760, line, 40)
+    board(205, 776, 550, 852, sentence, 30)
 }
