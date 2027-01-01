@@ -988,7 +988,7 @@ fun PoemsPage(
         subtitle = "পছন্দের কবিতার নাম টাচ করো",
         poems = poems,
         language = "bn",
-        speak = speak,
+        tts = speak,
         onBack = onBack
     )
 }
@@ -1021,7 +1021,7 @@ fun EnglishRhymesPage(
         subtitle = "Tap a rhyme name to listen",
         poems = rhymes,
         language = "en",
-        speak = speak,
+        tts = speak,
         onBack = onBack
     )
 }
