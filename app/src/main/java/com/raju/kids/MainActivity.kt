@@ -72,39 +72,6 @@ data class Story(
     val picture: String,
     val story: String
 )
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            KidsLearningApp()
-        }
-    }
-}
-
-data class Lesson(
-    val emoji: String,
-    val title: String,
-    val subtitle: String,
-    val color: Color
-)
-
-data class LearnItem(
-    val letter: String,
-    val word: String,
-    val picture: String
-)
-
-data class Poem(
-    val title: String,
-    val picture: String,
-    val lines: String
-)
-
-data class Story(
-    val title: String,
-    val picture: String,
-    val story: String
-)
 
 @Composable
 fun KidsLearningApp() {
