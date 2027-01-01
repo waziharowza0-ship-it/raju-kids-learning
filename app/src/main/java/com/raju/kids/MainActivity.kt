@@ -1032,7 +1032,7 @@ fun PoemLibraryPage(
     subtitle: String,
     poems: List<Poem>,
     language: String,
-    speak: (String, String) -> Unit,
+    tts: (String, String) -> Unit,
     onBack: () -> Unit
 ) {
     var selectedPoem by remember {
@@ -1040,6 +1040,36 @@ fun PoemLibraryPage(
     }
 
     val current = selectedPoem
+
+    // নিজের রেকর্ড করা কণ্ঠ থাকলে সেটি, না থাকলে ফোনের কণ্ঠ
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val player = remember { android.media.MediaPlayer() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { player.release() } }
+    var recording by remember { mutableStateOf(false) }
+
+    fun voiceKey(poem: Poem) = "poem_${language}_${poems.indexOf(poem) + 1}"
+
+    fun speak(text: String, lang: String) {
+        player.reset()
+        tts("", lang)
+        if (text.isEmpty()) return
+        val own = selectedPoem?.let { voiceFile(context, voiceKey(it)) }
+        if (own != null && own.exists()) {
+            try {
+                player.setDataSource(own.absolutePath)
+                player.prepare()
+                player.start()
+            } catch (e: Exception) {
+                tts(text, lang)
+            }
+        } else {
+            tts(text, lang)
+        }
+    }
+
+    if (recording && current != null) {
+        RecordDialog(current.title, voiceKey(current)) { recording = false }
+    }
 
     LaunchedEffect(current?.title) {
         if (current != null) {
@@ -1170,6 +1200,15 @@ fun PoemLibraryPage(
                     ) {
                         Text("🔊 আবার শোনো")
                     }
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        speak("", language)
+                        recording = true
+                    }
+                ) {
+                    Text("🎙 নিজের কণ্ঠে রেকর্ড")
                 }
             }
         }
