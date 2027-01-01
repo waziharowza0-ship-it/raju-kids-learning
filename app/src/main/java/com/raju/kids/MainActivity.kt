@@ -583,6 +583,10 @@ fun KidsLearningHome(
                     QuizPage {
                         selected = "Home"
                     }
+                                    "প্রাণী পরিচিতি" ->
+                    AnimalIntroductionPage(speak) {
+                        selected = "Home"
+                    }
             }
         }
     }
