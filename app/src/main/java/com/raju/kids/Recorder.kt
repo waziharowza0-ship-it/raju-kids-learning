@@ -73,7 +73,7 @@ fun RecordPage(onBack: () -> Unit) {
 }
 
 @Composable
-private fun RecordDialog(letter: String, key: String, onClose: () -> Unit) {
+fun RecordDialog(letter: String, key: String, onClose: () -> Unit) {
     val context = LocalContext.current
     val file = voiceFile(context, key)
     val temp = File(context.filesDir, "recording.m4a")
