@@ -1711,25 +1711,22 @@ fun AnimalIntroductionPage(
 
                             Spacer(Modifier.height(8.dp))
 
-                            Button(
-                                onClick = {
-                                    player?.release()
-                                    player = null
+                            onClick = {
+    player?.release()
+    player = null
 
-                                    val name =
-                                        animal.first.substringBefore(" ")
+    player = MediaPlayer.create(
+        context,
+        animal.second
+    )
 
-                                    speak(name, "bn")
+    player?.setOnCompletionListener {
+        it.release()
+        player = null
+    }
 
-                                    player = MediaPlayer.create(
-                                        context,
-                                        animal.second
-                                    )
-
-                                    player?.setOnCompletionListener {
-                                        it.release()
-                                        player = null
-                                    }
+    player?.start()
+},
 
                                     player?.start()
                                 },
