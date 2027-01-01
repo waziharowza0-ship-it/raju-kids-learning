@@ -1684,21 +1684,18 @@ fun AnimalIntroductionPage(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             if (animalImage != 0) {
-                                Image(
-    painter = painterResource(id = animalImage),
-    contentDescription = animal.first,
-    modifier = Modifier
-        .fillMaxWidth()
-        .height(112.dp)
-        .clickable {
-            speak(
-                animal.first.substringBefore(" "),
-                "bn"
-            )
-        },
-    contentScale = ContentScale.Fit
-)
-    }
+    Image(
+        painter = painterResource(id = animalImage),
+        contentDescription = animal.first,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(112.dp)
+            .clickable {
+                speak(animal.first.substringBefore(" "), "bn")
+            },
+        contentScale = ContentScale.Fit
+    )
+}
 
                             Spacer(Modifier.height(8.dp))
 
@@ -1711,23 +1708,36 @@ fun AnimalIntroductionPage(
 
                             Spacer(Modifier.height(8.dp))
 
-                            onClick = {
-    player?.release()
-    player = null
-
-    player = MediaPlayer.create(
-        context,
-        animal.second
-    )
-
-    player?.setOnCompletionListener {
-        it.release()
+                            Button(
+    onClick = {
+        player?.release()
         player = null
-    }
 
-    player?.start()
-},
+        player = MediaPlayer.create(
+            context,
+            animal.second
+        )
 
+        player?.setOnCompletionListener {
+            it.release()
+            player = null
+        }
+
+        player?.start()
+    },
+    modifier = Modifier.fillMaxWidth(),
+    shape = RoundedCornerShape(14.dp),
+    colors = ButtonDefaults.buttonColors(
+        containerColor = Purple
+    )
+) {
+    Text(
+        if (animal.third) "🔊 আসল ডাক"
+        else "🔊 নাম শুনো",
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Bold
+    )
+}
                                     player?.start()
                                 },
                                 modifier = Modifier.fillMaxWidth(),
