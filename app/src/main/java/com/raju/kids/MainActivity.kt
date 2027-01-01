@@ -1685,14 +1685,20 @@ fun AnimalIntroductionPage(
                         ) {
                             if (animalImage != 0) {
                                 Image(
-                                    painter = painterResource(id = animalImage),
-                                    contentDescription = animal.first,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(112.dp),
-                                    contentScale = ContentScale.Fit
-                                )
-                            }
+    painter = painterResource(id = animalImage),
+    contentDescription = animal.first,
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(112.dp)
+        .clickable {
+            speak(
+                animal.first.substringBefore(" "),
+                "bn"
+            )
+        },
+    contentScale = ContentScale.Fit
+)
+    }
 
                             Spacer(Modifier.height(8.dp))
 
