@@ -208,7 +208,8 @@ fun KidsLearningHome(
         Lesson("🎶", "English Rhymes", "Fun nursery rhymes", Color(0xFFD0F4DE)),
         Lesson("📖", "বাংলা গল্প", "সুন্দর গল্পের জগৎ", Color(0xFFFFC8DD)),
         Lesson("📚", "English Stories", "Fun stories in English", Color(0xFFFFD6E0)),
-        Lesson("🧠", "কুইজ", "মজার প্রশ্ন ও উত্তর", Color(0xFFE2C6FF))
+        Lesson("🧠", "কুইজ", "মজার প্রশ্ন ও উত্তর", Color(0xFFE2C6FF)),
+        Lesson("🐾", "প্রাণী পরিচিতি", "প্রাণীদের নাম ও ডাক শিখি", Color(0xFFD8F4CB))
     )
 
     fun playAnimal(soundId: Int) {
@@ -581,6 +582,10 @@ fun KidsLearningHome(
                 "কুইজ" ->
                     QuizPage {
                         selected = "Home"
+                        "প্রাণী পরিচিতি" ->
+    AnimalIntroductionPage(speak) {
+        selected = "Home"
+    }
                     }
             }
         }
