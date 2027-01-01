@@ -43,7 +43,12 @@ fun rememberVoice(key: String, fallback: () -> Unit): () -> Unit {
         if (id != 0) MediaPlayer.create(context, id) else null
     }
     DisposableEffect(player) { onDispose { player?.release() } }
-    return { if (player != null) { player.seekTo(0); player.start() } else fallback() }
+    return {
+        val own = voiceFile(context, key)
+        if (own.exists()) playFile(own)
+        else if (player != null) { player.seekTo(0); player.start() }
+        else fallback()
+    }
 }
 
 /** page_<key>, page_<key>_2, page_<key>_3 ... যত খুশি ছবি */
