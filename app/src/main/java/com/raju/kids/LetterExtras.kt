@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -170,20 +171,28 @@ fun EnglishDetailPage(
     onNext: () -> Unit
 ) {
     val key = "en_" + item.letter.lowercase(java.util.Locale.US)
-    val say = rememberVoice(key) { speak("${item.letter}. ${item.letter} for ${item.word}", "en") }
+    // ছবির নামের সাথে শব্দ মিলিয়ে রাখা
+    val word = listOf("Apple", "Ball", "Cat", "Dog", "Elephant", "Fish", "Grapes", "Hen", "Ice Cream", "Jug", "Kite", "Lion", "Mango", "Nest", "Orange", "Parrot", "Queen", "Rabbit", "Sun", "Tiger", "Umbrella", "Van", "Watch", "Xylophone", "Yak", "Zebra")[item.letter[0] - 'A']
+    val context = LocalContext.current
+    val cutout = context.resources.getIdentifier(
+        "english_" + item.letter.lowercase(java.util.Locale.US) + "_" +
+            word.lowercase(java.util.Locale.US).replace(' ', '_'),
+        "drawable", context.packageName
+    )
+    val say = rememberVoice(key) { speak("${item.letter}. ${item.letter} for $word", "en") }
     LaunchedEffect(item.letter) { say() }
     val pages = pageImages(key)
     PicturePage(
-        images = pages.ifEmpty { listOf(R.drawable.template_page) },
+        images = pages.ifEmpty { listOf(R.drawable.template_tall) },
         say = say,
         onHome = onBack,
         onPrevious = onPrevious,
         onNext = onNext,
         overlay = if (pages.isNotEmpty()) null else { w, h ->
             LetterOverlay(
-                w, h, "English Alphabet", item.letter, item.word,
-                "${item.letter} for ${item.word}", "This is ${item.word}.",
-                englishImage(item.letter), ""
+                w, h, "English Alphabet", item.letter, word,
+                "${item.letter} for $word", "This is $word.",
+                cutout, if (item.letter == "U") "☂️" else "⭐"
             )
         }
     )
@@ -221,7 +230,11 @@ fun LetterOverlay(
     }
     Box(box(200, 440, 556, 655), contentAlignment = Alignment.Center) {
         if (picture != 0) {
-            Image(painterResource(picture), word, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            Image(
+                painterResource(picture), word,
+                Modifier.fillMaxSize().scale(if (title == "English Alphabet") 2.0f else 1f),
+                contentScale = ContentScale.Fit
+            )
         } else {
             Text(emoji, fontSize = font(150), lineHeight = font(190))
         }
