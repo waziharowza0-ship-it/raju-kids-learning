@@ -1572,11 +1572,19 @@ fun AnimalIntroductionPage(
     val context = LocalContext.current
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
 
-    val animals = listOf(
-        "পাখি 🐦" to R.raw.bird,
-        "বিড়াল 🐱" to R.raw.cat,
-        "হাতি 🐘" to R.raw.elephant,
-        "সিংহ 🦁" to R.raw.lion
+        val animals = listOf(
+        Triple("পাখি 🐦", R.raw.bird, true),
+        Triple("বিড়াল 🐱", R.raw.cat, true),
+        Triple("হাতি 🐘", R.raw.elephant, true),
+        Triple("সিংহ 🦁", R.raw.lion, true),
+        Triple("গরু 🐄", R.raw.voice_animal_cow, false),
+        Triple("কাক 🐦", R.raw.voice_animal_crow, false),
+        Triple("কুকুর 🐕", R.raw.voice_animal_dog, false),
+        Triple("ব্যাঙ 🐸", R.raw.voice_animal_frog, false),
+        Triple("মুরগি 🐔", R.raw.voice_animal_hen, false),
+        Triple("শূকর 🐷", R.raw.voice_animal_pig, false),
+        Triple("মোরগ 🐓", R.raw.voice_animal_rooster, false),
+        Triple("ভেড়া 🐑", R.raw.voice_animal_sheep, false)
     )
 
     DisposableEffect(Unit) {
