@@ -1640,7 +1640,7 @@ fun AnimalIntroductionPage(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 7.dp)
-                    .clickable {
+                         .clickable {
                         player?.release()
                         player = null
 
@@ -1680,11 +1680,12 @@ fun AnimalIntroductionPage(
                     Spacer(Modifier.weight(1f))
 
                     Text(
-                        "🔊 ডাক শোনো",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Purple
-                    )
+    if (animal.third) "🔊 আসল ডাক"
+    else "🔊 নাম শুনো",
+    fontSize = 15.sp,
+    fontWeight = FontWeight.Bold,
+    color = Purple
+)
                 }
             }
         }
