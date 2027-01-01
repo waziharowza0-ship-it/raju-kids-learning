@@ -1738,7 +1738,10 @@ fun AnimalIntroductionPage(
         fontWeight = FontWeight.Bold
     )
                             }
-
+                            
+                        }
+                    }
+                }
                 if (animalRow.size == 1) {
                     Spacer(Modifier.weight(1f))
                 }
