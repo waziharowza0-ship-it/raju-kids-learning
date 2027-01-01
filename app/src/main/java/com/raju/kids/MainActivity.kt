@@ -1564,6 +1564,7 @@ class GifMovieView(
         postInvalidateOnAnimation()
     }
 }
+  
 @Composable
 fun AnimalIntroductionPage(
     speak: (String, String) -> Unit,
@@ -1572,7 +1573,7 @@ fun AnimalIntroductionPage(
     val context = LocalContext.current
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
 
-        val animals = listOf(
+    val animals = listOf(
         Triple("পাখি 🐦", R.raw.bird, true),
         Triple("বিড়াল 🐱", R.raw.cat, true),
         Triple("হাতি 🐘", R.raw.elephant, true),
@@ -1599,18 +1600,20 @@ fun AnimalIntroductionPage(
             .fillMaxSize()
             .background(Cream)
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(14.dp)
     ) {
         Text(
-            "🐾 প্রাণীদের পরিচয়",
-            fontSize = 27.sp,
-            fontWeight = FontWeight.Bold,
+            text = "🐾 প্রাণীদের পরিচয়",
+            fontSize = 28.sp,
+            fontWeight = FontWeight.ExtraBold,
             color = Brown
         )
 
+        Spacer(Modifier.height(6.dp))
+
         Text(
-            "প্রাণীর নাম শিখি, আসল ডাক শুনি!",
-            fontSize = 16.sp,
+            text = "ছবি দেখে প্রাণী চেনো, নাম বলো আর ডাক শোনো!",
+            fontSize = 15.sp,
             color = Purple
         )
 
@@ -1618,59 +1621,35 @@ fun AnimalIntroductionPage(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White
+                containerColor = Color(0xFFFFE6A7)
             )
         ) {
-            Column(Modifier.padding(16.dp)) {
+            Column(Modifier.padding(15.dp)) {
                 Text(
-                    "🔊 প্রাণীর নাম ও ডাক শুনতে নিচে টাচ করো",
-                    fontSize = 16.sp,
+                    "🎧 মজার প্রাণী শেখার ঘর",
+                    fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
+                    color = Brown
+                )
+                Text(
+                    "প্রতিটি প্রাণীর নিচের বোতামে টাচ করো।",
+                    fontSize = 14.sp,
                     color = Brown
                 )
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
 
-        animals.forEach { animal ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 7.dp)
-                         .clickable {
-                        player?.release()
-                        player = null
-
-                        val name = animal.first.substringBefore(" ")
-                        speak(name, "bn")
-
-                        player = MediaPlayer.create(
-                            context,
-                            animal.second
-                        )
-
-                        player?.setOnCompletionListener {
-                            it.release()
-                            player = null
-                        }
-
-                        player?.start()
-                    },
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.White
-                )
+        animals.chunked(2).forEach { animalRow ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                   val animalImage = when (animal.first.substringBefore(" ")) {
+                animalRow.forEach { animal ->
+                    val animalImage = when (animal.first.substringBefore(" ")) {
                         "পাখি" -> R.drawable.english_p_parrot
                         "বিড়াল" -> R.drawable.c_cat
                         "হাতি" -> R.drawable.e_elephant
@@ -1684,44 +1663,105 @@ fun AnimalIntroductionPage(
                         "মোরগ" -> R.drawable.rooster
                         "ভেড়া" -> R.drawable.sheep
                         else -> 0
-                    }          
-
-                    if (animalImage != 0) {
-                        Image(
-                            painter = painterResource(id = animalImage),
-                            contentDescription = animal.first,
-                            modifier = Modifier.size(82.dp),
-                            contentScale = ContentScale.Crop
-                        )
-                        Spacer(Modifier.width(12.dp))
                     }
-                    Text(
-                        animal.first,
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Brown
-                    )
 
+                    Card(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(vertical = 5.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color.White
+                        ),
+                        elevation = CardDefaults.cardElevation(
+                            defaultElevation = 4.dp
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            if (animalImage != 0) {
+                                Image(
+                                    painter = painterResource(id = animalImage),
+                                    contentDescription = animal.first,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(112.dp),
+                                    contentScale = ContentScale.Fit
+                                )
+                            }
+
+                            Spacer(Modifier.height(8.dp))
+
+                            Text(
+                                text = animal.first,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Brown
+                            )
+
+                            Spacer(Modifier.height(8.dp))
+
+                            Button(
+                                onClick = {
+                                    player?.release()
+                                    player = null
+
+                                    val name =
+                                        animal.first.substringBefore(" ")
+
+                                    speak(name, "bn")
+
+                                    player = MediaPlayer.create(
+                                        context,
+                                        animal.second
+                                    )
+
+                                    player?.setOnCompletionListener {
+                                        it.release()
+                                        player = null
+                                    }
+
+                                    player?.start()
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Purple
+                                )
+                            ) {
+                                Text(
+                                    if (animal.third) "🔊 আসল ডাক"
+                                    else "🔊 নাম শুনো",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (animalRow.size == 1) {
                     Spacer(Modifier.weight(1f))
-
-                    Text(
-    if (animal.third) "🔊 আসল ডাক"
-    else "🔊 নাম শুনো",
-    fontSize = 15.sp,
-    fontWeight = FontWeight.Bold,
-    color = Purple
-)
                 }
             }
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(18.dp))
 
         Button(
             onClick = onBack,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp)
         ) {
-            Text("⬅ ফিরে যাও")
+            Text(
+                "⬅ ফিরে যাও",
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
