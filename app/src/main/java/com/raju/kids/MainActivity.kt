@@ -1564,3 +1564,130 @@ class GifMovieView(
         postInvalidateOnAnimation()
     }
 }
+@Composable
+fun AnimalIntroductionPage(
+    speak: (String, String) -> Unit,
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+
+    val animals = listOf(
+        "পাখি 🐦" to R.raw.bird,
+        "বিড়াল 🐱" to R.raw.cat,
+        "হাতি 🐘" to R.raw.elephant,
+        "সিংহ 🦁" to R.raw.lion
+    )
+
+    DisposableEffect(Unit) {
+        onDispose {
+            player?.release()
+            player = null
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Cream)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
+    ) {
+        Text(
+            "🐾 প্রাণীদের পরিচয়",
+            fontSize = 27.sp,
+            fontWeight = FontWeight.Bold,
+            color = Brown
+        )
+
+        Text(
+            "প্রাণীর নাম শিখি, আসল ডাক শুনি!",
+            fontSize = 16.sp,
+            color = Purple
+        )
+
+        Spacer(Modifier.height(18.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.White
+            )
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text(
+                    "🔊 প্রাণীর নাম ও ডাক শুনতে নিচে টাচ করো",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Brown
+                )
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        animals.forEach { animal ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 7.dp)
+                    .clickable {
+                        player?.release()
+                        player = null
+
+                        val name = animal.first.substringBefore(" ")
+                        speak(name, "bn")
+
+                        player = MediaPlayer.create(
+                            context,
+                            animal.second
+                        )
+
+                        player?.setOnCompletionListener {
+                            it.release()
+                            player = null
+                        }
+
+                        player?.start()
+                    },
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        animal.first,
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Brown
+                    )
+
+                    Spacer(Modifier.weight(1f))
+
+                    Text(
+                        "🔊 ডাক শোনো",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Purple
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        Button(
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("⬅ ফিরে যাও")
+        }
+    }
+}
