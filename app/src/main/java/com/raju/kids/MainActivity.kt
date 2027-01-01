@@ -1737,25 +1737,7 @@ fun AnimalIntroductionPage(
         fontSize = 13.sp,
         fontWeight = FontWeight.Bold
     )
-}
-                                    player?.start()
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Purple
-                                )
-                            ) {
-                                Text(
-                                    if (animal.third) "🔊 আসল ডাক"
-                                    else "🔊 নাম শুনো",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
                             }
-                        }
-                    }
-                }
 
                 if (animalRow.size == 1) {
                     Spacer(Modifier.weight(1f))
