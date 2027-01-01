@@ -1670,6 +1670,25 @@ fun AnimalIntroductionPage(
                         .padding(20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                                        val animalImage = when (animal.first.substringBefore(" ")) {
+                        "পাখি" -> R.drawable.english_p_parrot
+                        "বিড়াল" -> R.drawable.c_cat
+                        "হাতি" -> R.drawable.e_elephant
+                        "সিংহ" -> R.drawable.l_lion
+                        "কুকুর" -> R.drawable.d_dog
+                        "মুরগি" -> R.drawable.english_h_hen
+                        else -> 0
+                    }
+
+                    if (animalImage != 0) {
+                        Image(
+                            painter = painterResource(id = animalImage),
+                            contentDescription = animal.first,
+                            modifier = Modifier.size(82.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                        Spacer(Modifier.width(12.dp))
+                    }
                     Text(
                         animal.first,
                         fontSize = 25.sp,
