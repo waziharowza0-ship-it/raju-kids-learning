@@ -1,0 +1,12 @@
+Sounds from the ESC-50 dataset by K. J. Piczak, https://github.com/karolpiczak/ESC-50
+Dataset license: CC BY-NC 3.0 (non-commercial)
+
+voice_animal_dog.wav (ESC-50 1-100032-A-0.wav, trimmed and volume adjusted): - [1-100032-A.ogg]: clip derived from rose_bark.wav (http://www.freesound.org/people/nfrae/sounds/100032/) by nfrae [CC0]
+voice_animal_cat.wav (ESC-50 1-34094-A-5.wav, trimmed and volume adjusted): - [1-34094-A.ogg]: clip derived from 070422-cats-sample.wav (http://www.freesound.org/people/sazman/sounds/34094/) by sazman [CC-BY]
+voice_animal_cow.wav (ESC-50 1-16568-A-3.wav, trimmed and volume adjusted): - [1-16568-A.ogg]: clip derived from TwoCows.wav (http://www.freesound.org/people/acclivity/sounds/16568/) by acclivity [CC-BY-NC]
+voice_animal_sheep.wav (ESC-50 1-121951-A-8.wav, trimmed and volume adjusted): - [1-121951-A.ogg]: clip derived from sheep pasture.wav (http://www.freesound.org/people/odilonmarcenaro/sounds/121951/) by odilonmarcenaro [CC0]
+voice_animal_pig.wav (ESC-50 1-208757-A-2.wav, trimmed and volume adjusted): - [1-208757-A.ogg]: clip derived from Pigs in an intensive pigs farming, in Texas, USA. (http://www.freesound.org/people/felix.blume/sounds/208757/) by felix.blume [CC0]
+voice_animal_rooster.wav (ESC-50 1-26806-A-1.wav, trimmed and volume adjusted): - [1-26806-A.ogg]: clip derived from crows.aiff (http://www.freesound.org/people/jimblodget/sounds/26806/) by jimblodget [CC-BY]
+voice_animal_hen.wav (ESC-50 1-18074-A-6.wav, trimmed and volume adjusted): - [1-18074-A.ogg]: clip derived from BerberFarmyard2.wav (http://www.freesound.org/people/acclivity/sounds/18074/) by acclivity [CC-BY-NC]
+voice_animal_frog.wav (ESC-50 1-15689-A-4.wav, trimmed and volume adjusted): - [1-15689-A.ogg]: clip derived from tree frog.wav (http://www.freesound.org/people/reinsamba/sounds/15689/) by reinsamba [CC-BY]
+voice_animal_crow.wav (ESC-50 1-103298-A-9.wav, trimmed and volume adjusted): - [1-103298-A.ogg]: clip derived from br_Woodsy_Ambiance2.mp3 (http://www.freesound.org/people/Flemur/sounds/103298/) by Flemur [CC-Sampling+]
