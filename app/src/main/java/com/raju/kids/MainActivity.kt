@@ -203,6 +203,7 @@ fun KidsLearningHome(
         Lesson("🅰️", "English Alphabet", "Learn A to Z", Color(0xFFBDE0FE)),
         Lesson("✏️", "লেখা শিখি", "হাতের লেখা অনুশীলন", Color(0xFFCDEAC0)),
         Lesson("🎙", "ভয়েস রেকর্ড", "নিজের কণ্ঠ দিন", Color(0xFFFFE082)),
+        Lesson("🚶", "চলন্ত প্রাণী", "নাম ও ডাক শিখি", Color(0xFFD0F4DE)),
         Lesson("🔢", "অংক", "সংখ্যা ও যোগ-বিয়োগ", Color(0xFFFFE082)),
         Lesson("🎵", "বাংলা ছড়া", "মজার ছড়া ও কবিতা", Color(0xFFCDEAC0)),
         Lesson("🎶", "English Rhymes", "Fun nursery rhymes", Color(0xFFD0F4DE)),
@@ -561,6 +562,11 @@ fun KidsLearningHome(
 
                 "বাংলা ছড়া" ->
                     PoemsPage(speak) {
+                        selected = "Home"
+                    }
+
+                "চলন্ত প্রাণী" ->
+                    AnimalsPage(speak) {
                         selected = "Home"
                     }
 
