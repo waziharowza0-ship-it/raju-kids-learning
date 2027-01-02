@@ -17,6 +17,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import android.net.Uri
+import android.widget.VideoView
 import kotlinx.coroutines.delay
 
 private data class Animal(val id: String, val emoji: String, val name: String, val call: String)
@@ -81,6 +84,8 @@ private fun AnimalScreen(animal: Animal, speak: (String, String) -> Unit, onClos
     val context = LocalContext.current
     val picture = context.resources.getIdentifier(animal.id, "drawable", context.packageName)
     var tap by remember { mutableStateOf(0) }
+    // res/raw/video_animal_<id>.mp4 থাকলে ভিডিও চলবে
+    val video = context.resources.getIdentifier("video_animal_" + animal.id, "raw", context.packageName)
     var recording by remember { mutableStateOf(false) }
     val key = "animal_" + animal.id
     val sound = rememberVoice(key) { speak(animal.call, "bn") }
@@ -109,7 +114,21 @@ private fun AnimalScreen(animal: Animal, speak: (String, String) -> Unit, onClos
                 rotationZ = step * 6f
                 translationY = step * 18f
             }
-            if (picture != 0) {
+            if (video != 0) {
+                AndroidView(
+                    factory = { c ->
+                        VideoView(c).apply {
+                            setVideoURI(Uri.parse("android.resource://${c.packageName}/$video"))
+                            setOnPreparedListener {
+                                it.isLooping = true
+                                it.setVolume(0f, 0f)
+                                start()
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else if (picture != 0) {
                 Image(painterResource(picture), animal.name, moving.fillMaxWidth(0.75f).aspectRatio(1f))
             } else {
                 Text(animal.emoji, fontSize = 170.sp, modifier = moving)
